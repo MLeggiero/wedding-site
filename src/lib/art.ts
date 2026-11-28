@@ -11,7 +11,7 @@ import {
 } from './flora';
 import { archBack, archFront } from './hero-art';
 import { inviteWide, inviteTall, keepsakeWide, keepsakeTall } from './invite-art';
-import { floorMorels, floorLog, floorChanterelles, butterflyWingsArt as wings, butterflyBodyArt as body, fritillaryClosedWingsArt, fritillaryClosedBodyArt } from './woodland';
+import { floorLog, floorChanterelles, butterflyWingsArt as wings, butterflyBodyArt as body, fritillaryClosedWingsArt, fritillaryClosedBodyArt } from './woodland';
 import { withBase } from './url';
 
 const builders = {
@@ -32,7 +32,6 @@ const builders = {
   'keepsake-wide': keepsakeWide,
   'keepsake-tall': keepsakeTall,
   // the forest floor at the foot of a section, laid over corner-low
-  'floor-morels': floorMorels,
   'floor-log': floorLog,
   'floor-chanterelles': floorChanterelles,
   // butterflies and a moth, wings and body apart

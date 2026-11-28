@@ -103,12 +103,13 @@ All self-hosted through Fontsource (OFL), so the site makes no Google Fonts requ
 
 - `src/lib/engrave.ts`: the drawing tools (leaves, petals, stems, hatching) and the species
 - `src/lib/stems.ts`: how the plants grow: a jessamine vine that weaves along a path and curls at its tip, a maypop climbing with tendrils, an azalea branch, a dogwood twig, a standing trillium; every leaf and flower is set on its stem and turned to follow it
-- `src/lib/muscadine.ts`: the muscadine, the South's own grape: round, toothed leaves with five veins, coiled tendrils, small loose bunches of big berries, and a woody vine that carries them and ends in a curl
+- `src/lib/muscadine.ts`: the muscadine, the South's own grape: broad heart-shaped leaves with a drawn-out point and sharp triangular teeth (largest where the five main veins end), coiled tendrils, small loose bunches of big berries, and a woody vine that carries them and ends in a curl
 - `src/lib/ornament.ts` and `src/lib/invite-art.ts`: the invitation's ribbon and oval wreath, and the home page's frame and photo panel
 - `src/lib/flora.ts` and `src/lib/hero-art.ts`: the arrangements. Each spray grows from one place: the hanging corners from the page corner, the beds at the foot from the ground, the frames' sprays from the frame's corner, and the jessamine over each arch from behind its magnolia
 - `src/lib/fungi.ts` and `src/lib/insects.ts`: native mushrooms and insects, drawn the same way; `src/lib/woodland.ts` sets them among the plants
 - At build time, `src/lib/art.ts` writes each arrangement to a cached file in `/flora/*.svg`, so pages stay small and the plants load once for the whole site. The pen keeps the same weight on screen at every size.
 - **Detail by size:** shading is drawn as its own class of line, and each file leaves it out when it is shown small (below half a screen pixel per drawing unit; a media query inside the SVG measures the image itself). Mushrooms, bugs, butterflies and grape bunches also carry a simpler version for small sizes, with fewer lines set further apart, so nothing turns into a smudge on a phone. The phone's invitation frame is drawn simpler still (leaves with fewer teeth and veins, no shading at all), which keeps it light to look at and to download.
+- **Nothing cut off:** the home page's invitation frame and photo panel are drawn wholly inside their cards, so no leaf is sliced by an edge: the plants stand on tufts of grass a little above the foot, the vines keep their leaves, tendrils and grapes inside the card (a leaf near the edge turns in along the vine or grows smaller, as against a wall), and the corner magnolia and dogwood fan out from behind their own flowers.
 - **Small files:** path data is written as briefly as the SVG grammar allows. The densest drawings are the home page's: about 130 KB compressed for the phone frame, about 175 KB for the wide frame and for the wide photo panel (which loads only as you scroll to it).
 
 Every plant is native to the southeastern US:
@@ -120,7 +121,7 @@ Every plant is native to the southeastern US:
 
 And among them, native mushrooms and insects (Ally's idea), each where it would really be:
 
-- **Mushrooms, at the foot of every page:** yellow morels (up in Georgia woods in April), chanterelles, and turkey tail on a mossy fallen log. Each page has its own mix, and the two sides differ.
+- **Mushrooms, at the foot of every page:** chanterelles, and turkey tail on a mossy fallen log, one on each side. Only open, rounded shapes: no tall, pointed mushrooms like morels (they read as phallic).
 - **On the plants:** a common eastern bumblebee at the maypop, a native convergent lady beetle on a dogwood leaf, and a gulf fritillary caterpillar on the maypop, its host plant (the beetle, and on the home page the bee and the caterpillar, on wider screens only: on a phone they would be specks).
 - **One butterfly or moth per page,** perched on a flower or leaf that holds still: an eastern tiger swallowtail (Georgia's state butterfly) on a native azalea or, on the home page, on a muscadine leaf in the top-left corner as on the invitation, a luna moth on a magnolia or hanging from the jessamine, a gulf fritillary on a dogwood blossom, or the fritillary at rest with its wings closed, showing its silver-spotted underside (standing on a jessamine flower, or drinking at a maypop). Every so often it slowly moves its wings; with reduced motion it stays still.
 

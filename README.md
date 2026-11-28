@@ -117,8 +117,8 @@ muscadine grape in `src/lib/muscadine.ts`; the invitation's ribbon and oval wrea
 shown small (a media query inside the SVG measures the image), so the drawings stay light on
 phones.
 
-Native mushrooms and insects live among them, drawn the same way: morels, chanterelles and
-turkey tail on a mossy log (`src/lib/fungi.ts`); a tiger swallowtail, a gulf fritillary and its
+Native mushrooms and insects live among them, drawn the same way: chanterelles and turkey tail
+on a mossy log (`src/lib/fungi.ts`; open, rounded shapes only, no morels); a tiger swallowtail, a gulf fritillary and its
 caterpillar, a luna moth, a bumblebee and a lady beetle (`src/lib/insects.ts`). They are placed
 in `src/lib/woodland.ts`: the mushrooms come up at the foot of each page (a different mix each
 side), and one butterfly or moth perches on each page, now and then slowly moving its wings

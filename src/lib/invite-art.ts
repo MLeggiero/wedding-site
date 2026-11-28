@@ -5,12 +5,12 @@
 // dogwood spray in the top-right, jessamine runs along the top, and ferns,
 // an azalea, a trillium, a maypop and mushrooms stand at the foot. Drawn in
 // two shapes from one plan: wide for larger screens and tall for phones.
-import { place, lod, magnoliaLeaf, magnoliaFlower, magnoliaBudTwig, dogwoodLeaf, christmasFern, sprig, type Pt } from './engrave';
+import { Plate, place, lod, rng, magnoliaLeaf, magnoliaFlower, magnoliaBudTwig, dogwoodLeaf, dogwoodFlower, christmasFern, sprig, type Pt } from './engrave';
 import { PEN, sway, type Arrangement, type Sway } from './flora';
-import { jessamineVine, dogwoodSpray, azaleaBranch, maypopVine, trilliumStanding } from './stems';
+import { jessamineVine, azaleaBranch, maypopVine, trilliumStanding } from './stems';
 import { muscadineVine } from './muscadine';
 import { ovalWreath, spiral } from './ornament';
-import { morel, chanterelle } from './fungi';
+import { chanterelle } from './fungi';
 import { bumblebee, fritillaryCaterpillar } from './insects';
 
 interface FramePlan {
@@ -24,25 +24,53 @@ interface FramePlan {
   seed: number;
 }
 
+/** How far above the foot of each drawing its plants stand, so nothing is cut off by the edge. */
+const groundOf = (h: number, k: number) => h - (18 * k + 6);
+
 /** Where a vine climbs one side and arches over the top (left side; the right is mirrored). */
 function climb(p: FramePlan, reach: number): Pt[] {
   const { w, h, side, top, k } = p;
-  const x0 = side * 0.42;
+  const x0 = side * 0.48;
   return [
-    [x0 + 4 * k, h + 6],
+    [x0 + 4 * k, groundOf(h, k)],
     [x0 - 10 * k, h - h * 0.17],
     [x0 + 12 * k, h * 0.64],
     [x0 - 8 * k, h * 0.47],
     [x0 + 10 * k, h * 0.31],
-    [x0, top * 1.45],
-    [x0 + 46 * k, top * 0.66],
-    [w * 0.2, top * 0.4],
-    [w * reach * 0.8, top * 0.42],
-    [w * reach, top * 0.6],
+    [x0 + 4 * k, top * 1.5],
+    [x0 + 50 * k, top * 0.74],
+    [w * 0.2, top * 0.5],
+    [w * reach * 0.8, top * 0.5],
+    [w * reach, top * 0.66],
   ];
 }
 
 const mirrorPts = (pts: Pt[], w: number): Pt[] => pts.map(([x, y]) => [w - x, y]);
+
+/**
+ * A tuft of grass where a plant comes out of the ground, with a few short
+ * strokes of earth under it, so nothing seems to stop at the edge of the page.
+ */
+function tuft(x: number, y: number, size: number, pen: number, seed: number): string {
+  const r = rng(seed);
+  let blades = '';
+  const n = 5 + Math.floor(r() * 3);
+  for (let i = 0; i < n; i++) {
+    const a = ((-90 + (i - (n - 1) / 2) * (70 / n) + (r() - 0.5) * 12) * Math.PI) / 180;
+    const len = size * (0.55 + r() * 0.45);
+    const bx = x + (i - (n - 1) / 2) * size * 0.08;
+    const lean = (r() - 0.5) * size * 0.3;
+    blades += `M${(bx).toFixed(1)},${y.toFixed(1)}q${(Math.cos(a) * len * 0.4 + lean * 0.3).toFixed(1)},${(Math.sin(a) * len * 0.55).toFixed(1)} ${(Math.cos(a) * len + lean).toFixed(1)},${(Math.sin(a) * len).toFixed(1)}`;
+  }
+  let earth = '';
+  for (let i = 0; i < 3; i++) {
+    const ex = x + (r() - 0.5) * size * 0.9;
+    const ey = y + 2 + i * size * 0.08;
+    const half = size * (0.35 - i * 0.08);
+    earth += `M${(ex - half).toFixed(1)},${ey.toFixed(1)}h${(half * 2).toFixed(1)}`;
+  }
+  return new Plate(pen).lines(blades, 0.42).lines(earth, 0.3).toString();
+}
 
 export interface Perch {
   at: [number, number];
@@ -55,14 +83,19 @@ function frame(p: FramePlan, perchNear: Pt): Arrangement & { perch: Perch } {
   const { w, h, side, top, k, seed: s } = p;
   const pen = PEN;
   const leaf = 86 * k;
+  const ground = groundOf(h, k);
+  /** every part keeps inside the card: nothing is cut off at its edges */
+  const within: [number, number, number, number] = [4, 4, w - 4, ground + 4];
   const sways: Sway[] = [
-    // ferns and sprigs at the foot, swaying from where they stand
-    sway(christmasFern(300 * k, pen, s + 1, 0.24), side * 0.72, h, 14, 320 * k, 1.4),
-    sway(christmasFern(230 * k, pen, s + 2, -0.2), side * 0.25, h, -10, 250 * k, 1.8),
-    sway(christmasFern(280 * k, pen, s + 3, -0.24), w - side * 0.7, h, -16, 300 * k, 1.5),
-    sway(sprig(170 * k, pen, s + 4, 6), w - side * 0.22, h, 12, 190 * k, 2),
-    // magnolia leaves fanning from the top-left corner
-    ...[100, 128, 156, 184].map((a, i) => sway(magnoliaLeaf((150 + i * 10) * k, pen, s + 10 + i, i % 2 ? 1 : -1), 40 * k, 40 * k, a, 210 * k, 1.6)),
+    // ferns and a sprig at the foot, swaying from where they stand
+    sway(christmasFern(290 * k, pen, s + 1, 0.24), side * 0.74, ground, 12, 310 * k, 1.4),
+    sway(christmasFern(220 * k, pen, s + 2, 0.18), side * 0.4, ground, 4, 240 * k, 1.8),
+    sway(christmasFern(270 * k, pen, s + 3, -0.24), w - side * 0.72, ground, -14, 290 * k, 1.5),
+    sway(sprig(160 * k, pen, s + 4, 6), w - side * 0.44, ground, -6, 180 * k, 2),
+    // in the top-left corner, magnolia leaves fanning out from behind the flower
+    ...[100, 124, 148, 172].map((a, i) => sway(magnoliaLeaf((140 + i * 9) * k, pen, s + 10 + i, i % 2 ? 1 : -1), 62 * k, 62 * k, a, 200 * k, 1.6)),
+    // and in the top-right corner, dogwood leaves fanning out from behind its blossoms
+    ...[-104, -130, -156].map((a, i) => sway(dogwoodLeaf((112 - i * 8) * k, pen, s + 16 + i, i % 2 ? 1 : -1), w - 62 * k, 62 * k, a, 140 * k, 1.8)),
   ];
   // the page's one butterfly rests on the old vine's broad leaf nearest `perchNear`, near the top-left corner
   let perch: Perch = { at: perchNear, size: 130 * k, rot: -16, tilt: [26, -14] };
@@ -77,35 +110,57 @@ function frame(p: FramePlan, perchNear: Pt): Arrangement & { perch: Perch } {
   // on the phone frame the leaves are always small: draw them with fewer teeth and veins
   const simple = k < 0.7;
   const vine = (pts: Pt[], sd: number, curlDir: 1 | -1, first: 1 | -1, grapes: number[], watch = false) =>
-    muscadineVine(pts, pen, sd, { leaf, node: 66 * k, wood: 4.4 * k + 0.4, cluster: 62 * k, grapes, first, curl: curlDir, amp: 9 * k, wave: 180 * k, simple, onLeaf: watch ? onLeaf : undefined });
+    muscadineVine(pts, pen, sd, { leaf, node: 66 * k, wood: 4.4 * k + 0.4, cluster: 62 * k, grapes, first, curl: curlDir, amp: 9 * k, wave: 180 * k, simple, within, onLeaf: watch ? onLeaf : undefined });
   // a younger shoot twining up beside each old vine, and curling in toward the words
   const shoot = (pts: Pt[], sd: number, curlDir: 1 | -1, first: 1 | -1, grapes: number[]) =>
-    muscadineVine(pts, pen, sd, { leaf: leaf * 0.8, node: 54 * k, wood: 2.6 * k + 0.3, cluster: 52 * k, grapes, first, curl: curlDir, amp: 14 * k, wave: 150 * k, simple });
+    muscadineVine(pts, pen, sd, { leaf: leaf * 0.8, node: 54 * k, wood: 2.6 * k + 0.3, cluster: 52 * k, grapes, first, curl: curlDir, amp: 14 * k, wave: 150 * k, simple, within });
   const shootPts: Pt[] = [
-    [side * 0.6, h + 6],
-    [side * 0.78, h * 0.84],
-    [side * 0.5, h * 0.7],
-    [side * 0.8, h * 0.57],
-    [side * 0.96, h * 0.49],
-    [side * 0.92, h * 0.42],
+    [side * 0.64, ground],
+    [side * 0.8, h * 0.84],
+    [side * 0.54, h * 0.7],
+    [side * 0.82, h * 0.57],
+    [side * 0.97, h * 0.49],
+    [side * 0.93, h * 0.42],
   ];
-
   // a young vine coming up at the foot, between the words and the ground, sending a shoot each way
   const sprout = (dir: 1 | -1) =>
     muscadineVine(
-      [[w / 2, h + 4], [w / 2 + dir * 26 * k, h - 44 * k], [w / 2 + dir * 100 * k, h - 74 * k], [w / 2 + dir * 180 * k, h - 54 * k], [w / 2 + dir * 236 * k, h - 84 * k]],
+      [[w / 2, ground], [w / 2 + dir * 26 * k, ground - 40 * k], [w / 2 + dir * 100 * k, ground - 66 * k], [w / 2 + dir * 180 * k, ground - 48 * k], [w / 2 + dir * 236 * k, ground - 78 * k]],
       pen,
       s + 80 + dir,
-      { leaf: leaf * 0.6, node: 52 * k, wood: 2.4 * k + 0.3, first: dir, curl: dir > 0 ? -1 : 1, amp: 5 * k, wave: 120 * k, simple },
+      { leaf: leaf * 0.6, node: 52 * k, wood: 2.4 * k + 0.3, first: dir, curl: dir > 0 ? -1 : 1, amp: 5 * k, wave: 120 * k, simple, within },
     );
   const left = climb(p, 0.4);
   const right = mirrorPts(climb(p, 0.38), w);
   let maypopFlower: Pt | undefined;
   let maypopLeaf: { b: Pt; d: number; L: number } | undefined;
+  // where each plant comes out of the ground, for the tufts of grass
+  const roots: [number, number][] = [
+    [left[0][0], 34],
+    [right[0][0], 34],
+    [shootPts[0][0], 26],
+    [w - shootPts[0][0], 26],
+    [w / 2, 30],
+    [side * 0.74, 30],
+    [side * 0.4, 26],
+    [w - side * 0.72, 30],
+    [w - side * 0.44, 24],
+    [side * 1.05, 26],
+    [side * 1.75, 26],
+    [w - side * 1.15, 28],
+  ];
   const parts = [
+    // the top-left corner: a magnolia in bloom, its leaves fanning out from behind it, with a bud on its twig
+    place(magnoliaBudTwig(66 * k, 104 * k, pen, s + 50, 0.1), 92 * k, 92 * k, 128),
+    place(magnoliaLeaf(124 * k, pen, s + 51), 84 * k, 88 * k, 92),
+    place(magnoliaFlower(84 * k, pen, s + 52), 96 * k, 96 * k),
+    // the top-right corner: dogwood in flower, its leaves fanning out from behind the blossoms
+    place(dogwoodFlower(42 * k, pen, s + 41), w - 150 * k, 70 * k, 20),
+    place(dogwoodFlower(38 * k, pen, s + 42), w - 72 * k, 150 * k, 50),
+    place(dogwoodFlower(48 * k, pen, s + 43), w - 92 * k, 86 * k, 5),
     // jessamine along the top, its trumpets hanging into the canopy
-    jessamineVine([[w * 0.16, top * 0.22], [w * 0.3, top * 0.3], [w * 0.44, top * 0.18], [w * 0.56, top * 0.3]], pen, s + 20, { flowers: [2, 5, 8], out: 1, curl: 1, leaf: 40 * k, node: 50 * k, amp: 6 * k, trumpet: 54 * k }),
-    jessamineVine([[w * 0.86, top * 0.16], [w * 0.72, top * 0.28], [w * 0.6, top * 0.2], [w * 0.5, top * 0.36]], pen, s + 21, { flowers: [3, 6], out: -1, curl: -1, leaf: 40 * k, node: 50 * k, amp: 6 * k, trumpet: 54 * k }),
+    jessamineVine([[w * 0.17, top * 0.34], [w * 0.3, top * 0.44], [w * 0.44, top * 0.32], [w * 0.56, top * 0.44]], pen, s + 20, { flowers: [2, 5, 8], out: 1, curl: 1, leaf: 38 * k, node: 50 * k, amp: 6 * k, trumpet: 52 * k }),
+    jessamineVine([[w * 0.84, top * 0.3], [w * 0.72, top * 0.42], [w * 0.6, top * 0.32], [w * 0.5, top * 0.48]], pen, s + 21, { flowers: [3, 6], out: -1, curl: -1, leaf: 38 * k, node: 50 * k, amp: 6 * k, trumpet: 52 * k }),
     // the younger shoots, behind the old vines
     shoot(shootPts, s + 32, -1, -1, [3, 6]),
     shoot(mirrorPts(shootPts, w), s + 33, 1, 1, [2, 5]),
@@ -114,30 +169,26 @@ function frame(p: FramePlan, perchNear: Pt): Arrangement & { perch: Perch } {
     vine(right, s + 31, -1, -1, [3, 7, 10, 14, 17]),
     sprout(-1),
     sprout(1),
-    // the top-right corner: a dogwood spray reaching in from beyond the page
-    dogwoodSpray([[w + 8, 2], [w - 56 * k, 26 * k], [w - 128 * k, 78 * k], [w - 214 * k, 112 * k], [w - 280 * k, 122 * k]], pen, s + 40, { leaves: [0.12, 0.42, 0.74], leaf: 88 * k, flower: 46 * k, side: [{ t: 0.56, side: 1 }] }),
-    // the top-left corner: a magnolia in bloom, with a bud on its twig
-    place(magnoliaBudTwig(70 * k, 110 * k, pen, s + 50, 0.1), 60 * k, 64 * k, 140),
-    place(magnoliaLeaf(130 * k, pen, s + 51), 52 * k, 58 * k, 72),
-    place(magnoliaFlower(92 * k, pen, s + 52), 64 * k, 66 * k),
-    // at the foot of the left side: a flame azalea and a trillium, and morels
-    azaleaBranch([[side * 1.05, h], [side * 1.12, h - 80 * k], [side * 1.28, h - 150 * k]], 74 * k, pen, s + 60),
-    place(trilliumStanding(150 * k, pen, s + 61), side * 1.75, h),
-    place(lod(morel(64 * k, pen, s + 62, 0.03), morel(64 * k, pen, s + 62, 0.03, true)), side * 2.15, h - 4),
-    place(lod(morel(44 * k, pen, s + 63, -0.05), morel(44 * k, pen, s + 63, -0.05, true)), side * 2.32, h + 1),
+    // at the foot of the left side: a flame azalea, a trillium and chanterelles
+    azaleaBranch([[side * 1.05, ground], [side * 1.12, ground - 78 * k], [side * 1.28, ground - 146 * k]], 72 * k, pen, s + 60),
+    place(trilliumStanding(146 * k, pen, s + 61), side * 1.75, ground),
+    place(lod(chanterelle(54 * k, pen, s + 62, 0.03), chanterelle(54 * k, pen, s + 62, 0.03, true)), side * 2.12, ground - 2),
+    place(lod(chanterelle(38 * k, pen, s + 63, -0.05), chanterelle(38 * k, pen, s + 63, -0.05, true)), side * 2.3, ground + 2),
     // at the foot of the right side: a maypop climbing toward the light, and chanterelles
-    maypopVine([[w - side * 1.15, h], [w - side * 1.1, h - 90 * k], [w - side * 1.32, h - 170 * k], [w - side * 1.62, h - 220 * k]], pen, s + 70, {
+    maypopVine([[w - side * 1.15, ground], [w - side * 1.1, ground - 88 * k], [w - side * 1.32, ground - 166 * k], [w - side * 1.62, ground - 214 * k]], pen, s + 70, {
       flowers: [1],
       flower: 44 * k,
-      leaf: 86 * k,
+      leaf: 84 * k,
       node: 80 * k,
       first: -1,
       onFlower: (c) => (maypopFlower = c),
       onLeaf: (b, d, L) => (maypopLeaf ??= { b, d, L }),
     }),
-    place(lod(chanterelle(56 * k, pen, s + 71, 0.03), chanterelle(56 * k, pen, s + 71, 0.03, true)), w - side * 2.05, h - 4),
-    place(lod(chanterelle(40 * k, pen, s + 72, -0.04), chanterelle(40 * k, pen, s + 72, -0.04, true)), w - side * 2.24, h + 1),
-    place(dogwoodLeaf(70 * k, pen, s + 73, 1), w - side * 1.9, h, 64),
+    place(lod(chanterelle(54 * k, pen, s + 71, 0.03), chanterelle(54 * k, pen, s + 71, 0.03, true)), w - side * 2.05, ground - 2),
+    place(lod(chanterelle(38 * k, pen, s + 72, -0.04), chanterelle(38 * k, pen, s + 72, -0.04, true)), w - side * 2.22, ground + 2),
+    place(dogwoodLeaf(66 * k, pen, s + 73, 1), w - side * 1.9, ground, 64),
+    // grass where everything comes out of the ground
+    ...roots.map(([x, size], i) => tuft(x, ground, size * k + 4, pen, s + 100 + i)),
   ];
   // on the wide frame, a bumblebee comes in to the maypop flower and a gulf fritillary
   // caterpillar feeds on its first leaf (the maypop is its host plant); on a phone they would be specks
@@ -191,31 +242,36 @@ export interface Medallion extends Arrangement {
 function medallion(wide: boolean): Medallion {
   const pen = PEN;
   const w = wide ? 1400 : 700;
-  const h = wide ? 600 : 800;
+  const h = wide ? 640 : 800;
   const cx = w / 2;
-  const cy = wide ? 296 : 390;
+  const cy = wide ? 316 : 390;
   const rx = wide ? 196 : 252;
   const ry = wide ? 246 : 316;
   const k = wide ? 1 : 0.62;
   const parts: string[] = [];
   const s = wide ? 960 : 980;
   const leaf = 72 * k;
+  const ground = groundOf(h, k);
+  const within: [number, number, number, number] = [4, 4, w - 4, ground + 4];
   const opts = (first: 1 | -1, curlDir: 1 | -1, grapes: number[]) =>
-    ({ leaf, node: 42 * k, wood: 3.2 * k + 0.3, cluster: 54 * k, grapes, first, curl: curlDir, amp: 4 * k, wave: 140 * k, splay: -6 }) as const;
+    ({ leaf, node: 42 * k, wood: 3.2 * k + 0.3, cluster: 54 * k, grapes, first, curl: curlDir, amp: 4 * k, wave: 140 * k, splay: -6, within }) as const;
   if (wide) {
     for (const dir of [-1, 1] as const) {
       const X = (x: number) => cx + dir * (cx - x); // mirror the left side's plan to the right
-      const root: Pt = [X(486), h + 6];
+      const root: Pt = [X(486), ground];
       // the lower vine runs out along the foot and winds up into a curl
-      const lower: Pt[] = [root, [X(420), h - 52], [X(330), h - 86], ...spiral([X(244), 372], 124, 36, 90, dir < 0 ? 330 : -330, 16)];
+      const lower: Pt[] = [root, [X(420), ground - 50], [X(330), ground - 84], ...spiral([X(244), 382], 120, 36, 90, dir < 0 ? 330 : -330, 16)];
       // the upper vine climbs beside the oval and turns out over the top into a curl
-      const upper: Pt[] = [root, [X(446), h - 120], [X(430), 330], [X(422), 214], ...spiral([X(312), 178], 110, 30, dir < 0 ? 0 : 180, dir < 0 ? -330 : 330, 16)];
+      const upper: Pt[] = [root, [X(446), ground - 120], [X(430), 344], [X(422), 228], ...spiral([X(312), 192], 108, 30, dir < 0 ? 0 : 180, dir < 0 ? -330 : 330, 16)];
       // and a jessamine climbing from the outer foot into the top corner, as spring comes on
-      const outer: Pt[] = [[X(92), h + 6], [X(70), h - 140], [X(96), h - 300], [X(150), h - 440], [X(236), h - 520], [X(330), h - 548]];
+      const outer: Pt[] = [[X(96), ground], [X(74), ground - 140], [X(100), ground - 300], [X(154), ground - 440], [X(238), ground - 522], [X(330), ground - 548]];
       parts.push(
         jessamineVine(outer, pen, s + 30 + dir, { flowers: [2, 5, 8, 11], out: dir < 0 ? -1 : 1, curl: dir < 0 ? 1 : -1, leaf: 40 * k, node: 46 * k, amp: 8 * k, wave: 150 * k, trumpet: 50 * k }),
         muscadineVine(lower, pen, s + 10 + dir, opts(-1, dir < 0 ? 1 : -1, [2, 5, 8])),
         muscadineVine(upper, pen, s + 20 + dir, opts(1, dir < 0 ? -1 : 1, [3, 7, 10])),
+        // grass where they come out of the ground
+        tuft(X(486), ground, 30, pen, s + 50 + dir),
+        tuft(X(96), ground, 24, pen, s + 52 + dir),
       );
     }
   }

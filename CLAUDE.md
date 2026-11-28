@@ -29,6 +29,8 @@ Read `docs/PLAN.md` for the full plan. These rules come from the couple and over
 - **Plants grow the way they do.** Vines curve and weave and end in a curl; every flower and leaf grows on a stem that leads somewhere; no floating clumps.
 - **Light line work.** Keep shading sparse so drawings never look busy, especially on phones (drawings drop their shading when shown small).
 - **Mushrooms and bugs too, natives only.** Each where it would really be: mushrooms at the ground line, butterflies, bees and beetles on the plants. Keep it light: one butterfly or moth per page.
+- **No tall, pointed mushrooms** (no morels; they read as phallic). Use open, rounded shapes like chanterelles and turkey tail.
+- **Nothing cut off.** Drawings in a card or panel sit wholly inside it: no leaf or stem sliced by an edge. Plants stand on the ground inside the drawing.
 - **Not Christmassy.** No red-and-green pairing, no pine green with red or gold-glitter accents, no string lights. Spring in a Southern garden, not the holidays.
 - **Fancy fonts.** A thin script for names and titles (on the home page, as on the invitation, the names ride on an engraved ribbon in italic), spaced capitals for labels and dates, lowercase italics for small lines.
 - **Few words.** Keep copy short; no long narrative.

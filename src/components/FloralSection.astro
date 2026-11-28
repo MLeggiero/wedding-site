@@ -33,7 +33,7 @@ interface Props {
   butterfly?: { kind: ButterflyKind; pose?: 'open' | 'closed'; perch?: Perch; tilt?: [number, number] };
   style?: string;
 }
-const { class: cls, label, flora = false, corners = 'both', floor = ['floor-morels', 'floor-log'], butterfly, style } = Astro.props;
+const { class: cls, label, flora = false, corners = 'both', floor = ['floor-chanterelles', 'floor-log'], butterfly, style } = Astro.props;
 const top = corners !== 'bottom';
 const bottom = corners !== 'top';
 // where it rests, in the cluster's own units: on a flower or leaf of a part that holds still (the

@@ -29,8 +29,8 @@ function canvas(w: number, h: number) {
 function shadowTexture() {
   const [c, g] = canvas(128, 128);
   const grad = g.createRadialGradient(64, 64, 4, 64, 64, 64);
-  grad.addColorStop(0, 'rgba(40,52,45,0.42)');
-  grad.addColorStop(1, 'rgba(40,52,45,0)');
+  grad.addColorStop(0, 'rgba(48,50,32,0.42)');
+  grad.addColorStop(1, 'rgba(48,50,32,0)');
   g.fillStyle = grad;
   g.fillRect(0, 0, 128, 128);
   return new THREE.CanvasTexture(c);
@@ -404,7 +404,7 @@ export async function buildWorld(artUrl: (name: string) => string, onProgress: (
   const sun = new THREE.DirectionalLight('#fff6e8', 1.9);
   sun.position.set(-2.5, 6, 3.5);
   scene.add(sun);
-  const back = new THREE.DirectionalLight('#eef3ee', 0.7);
+  const back = new THREE.DirectionalLight('#f2f3e7', 0.7);
   back.position.set(2.5, 4, -5);
   scene.add(back);
 

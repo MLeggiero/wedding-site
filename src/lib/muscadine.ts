@@ -9,26 +9,29 @@ const deg2rad = (d: number) => (d * Math.PI) / 180;
 const dir = (d: number): Pt => [Math.cos(deg2rad(d)), Math.sin(deg2rad(d))];
 
 /**
- * A muscadine leaf on its stalk, from (0,0) toward -y: nearly round with a
- * heart-shaped notch at the base, broad teeth all round, five main veins
- * fanning from the top of the stalk, and fine shading along one side.
+ * A muscadine leaf on its stalk, from (0,0) toward -y: broad and rounded,
+ * with a heart-shaped notch at the base and a short, drawn-out point at the
+ * tip, sharp triangular teeth all round (the biggest where the main veins
+ * end), five main veins fanning from the top of the stalk, and fine shading
+ * along one side. `turn` narrows it, as if turned a little away from us.
  */
 export function muscadineLeaf(L: number, pen: number, seed = 1, shade: 1 | -1 = 1, turn = 1, simple = false): string {
   const r = rng(seed);
   const st = L * 0.22; // the stalk
   const B: Pt = [0, -st]; // where the veins fan out
   const tipBend = (r() - 0.5) * 0.1;
-  // the outline's reach from the top of the stalk, by angle (0 = the tip): a short point,
-  // broad shoulders, and two round lobes either side of the notch
+  // the outline's reach from the top of the stalk, by angle (0 = the tip): a drawn-out
+  // point, broad shoulders, and two round lobes either side of the notch
   const reach: [number, number][] = [
-    [0, 0.95],
-    [30, 0.8],
-    [60, 0.63],
-    [90, 0.53],
-    [110, 0.45],
-    [130, 0.3],
-    [150, 0.16],
-    [168, 0.06],
+    [0, 1.04],
+    [14, 0.83],
+    [32, 0.76],
+    [60, 0.64],
+    [90, 0.54],
+    [110, 0.46],
+    [130, 0.31],
+    [150, 0.17],
+    [168, 0.07],
   ];
   const rAt = (a: number) => {
     const x = Math.abs(a);
@@ -38,56 +41,69 @@ export function muscadineLeaf(L: number, pen: number, seed = 1, shade: 1 | -1 = 
     const [a1, r1] = reach[i];
     return r0 + ((r1 - r0) * (x - a0)) / (a1 - a0);
   };
-  const ctrl: Pt[] = [];
-  for (const a of [168, 150, 130, 110, 90, 60, 30, 0, -30, -60, -90, -110, -130, -150, -168]) {
-    const rr = L * rAt(a) * (1 + (r() - 0.5) * 0.06);
+  const jitter = new Map<number, number>();
+  const pointAt = (a: number): Pt => {
+    if (!jitter.has(a)) jitter.set(a, 1 + (r() - 0.5) * 0.06);
+    const rr = L * rAt(a) * (a === 0 ? 1 : jitter.get(a)!);
     const ang = deg2rad(a + tipBend * 40 * (1 - Math.abs(a) / 180));
-    ctrl.push([B[0] + Math.sin(ang) * rr * turn, B[1] - Math.cos(ang) * rr]);
-  }
+    return [B[0] + Math.sin(ang) * rr * turn, B[1] - Math.cos(ang) * rr];
+  };
   const C: Pt = [0, -st - L * 0.4];
   const notch: Pt = [B[0], B[1] + L * 0.02];
-  const smooth = splinePts([notch, ...ctrl, notch], false, 10);
-  // walk the outline and cut broad teeth into it, each leaning toward the tip
-  const len = [0];
-  for (let i = 1; i < smooth.length; i++) len.push(len[i - 1] + Math.hypot(smooth[i][0] - smooth[i - 1][0], smooth[i][1] - smooth[i - 1][1]));
-  const total = len[len.length - 1];
-  const at = (d: number): { p: Pt; n: Pt } => {
-    let i = 1;
-    while (i < len.length - 1 && len[i] < d) i++;
-    const u = (d - len[i - 1]) / (len[i] - len[i - 1] || 1);
-    const a = smooth[i - 1];
-    const b = smooth[i];
-    const p = lerp(a, b, u);
-    const tl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    // outward normal (the outline runs anticlockwise on screen, up the right side first)
-    return { p, n: [-(b[1] - a[1]) / tl, (b[0] - a[0]) / tl] };
+  const apex = pointAt(0);
+
+  /** One side of the outline, from the notch up to the tip, as a measured polyline. */
+  const side = (sgn: 1 | -1) => {
+    const pts = splinePts([notch, ...[168, 150, 130, 110, 90, 60, 32, 14].map((a) => pointAt(sgn * a)), apex], false, 10);
+    const len = [0];
+    for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const total = len[len.length - 1];
+    /** a point a distance along, with the outward normal and the way toward the tip */
+    const at = (d: number): { p: Pt; n: Pt; t: Pt } => {
+      let i = 1;
+      while (i < len.length - 1 && len[i] < d) i++;
+      const u = (d - len[i - 1]) / (len[i] - len[i - 1] || 1);
+      const a = pts[i - 1];
+      const b = pts[i];
+      const tl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const t: Pt = [(b[0] - a[0]) / tl, (b[1] - a[1]) / tl];
+      return { p: lerp(a, b, u), n: [-sgn * t[1], sgn * t[0]], t };
+    };
+    return { total, at };
   };
-  const skip = total * 0.07; // no teeth down in the notch
-  const nTeeth = simple ? 11 : Math.max(10, Math.round((total - 2 * skip) / (L * 0.2)));
-  const step = (total - 2 * skip) / nTeeth;
-  const half = total / 2;
-  let d = `M${f2(notch)}`;
-  const first = at(skip);
-  d += `Q${f2(lerp(notch, first.p, 0.5))} ${f2(first.p)}`;
-  for (let i = 0; i < nTeeth; i++) {
-    const d0 = skip + i * step;
-    const d1 = d0 + step;
-    // the point of the tooth sits toward the leaf's tip end of its run
-    const toward = (d0 + d1) / 2 < half ? 0.68 : 0.32;
-    const tipAt = at(d0 + step * toward);
-    const depth = L * (0.03 + r() * 0.012) * (0.75 + 0.25 * Math.sin((Math.PI * (d0 + step / 2)) / total));
-    const tip = add(tipAt.p, mul(tipAt.n, depth));
-    const v1 = at(d1).p;
-    const bulge = at(d0 + step * (toward < 0.5 ? 0.66 : 0.34));
-    if (toward > 0.5) {
-      // a long, gently rounded edge up to the point, then a short one back
-      d += `Q${f2(add(lerp(at(d0).p, tip, 0.5), mul(tipAt.n, depth * 0.25)))} ${f2(tip)}L${f2(v1)}`;
-    } else {
-      d += `L${f2(tip)}Q${f2(add(lerp(tip, v1, 0.5), mul(bulge.n, depth * 0.25)))} ${f2(v1)}`;
+
+  /**
+   * The teeth along one side, from the notch up toward the tip: valleys on the outline
+   * and broad, sharp triangles between them, each point leaning a little toward the tip
+   * (and standing out a little more where a main vein ends, as on the real leaf).
+   */
+  const teeth = (sgn: 1 | -1) => {
+    const sd = side(sgn);
+    const from = sd.total * 0.09; // none down in the notch
+    const to = sd.total * 0.95; // the tip itself is the last and longest point
+    const n = simple ? 6 : Math.max(7, Math.round((to - from) / (L * 0.15)));
+    const step = (to - from) / n;
+    const pts: Pt[] = [sd.at(from).p];
+    for (let i = 0; i < n; i++) {
+      const d0 = from + i * step;
+      const a = sd.at(d0 + step * 0.58);
+      const angle = (Math.atan2(a.p[0] - B[0], -(a.p[1] - B[1])) * 180) / Math.PI;
+      const atVein = [50, 104].some((v) => Math.abs(Math.abs(angle) - v) < 9);
+      const depth = L * (simple ? 0.058 : 0.046 + r() * 0.012) * (atVein ? 1.35 : 1) * (0.8 + 0.2 * Math.sin((Math.PI * (i + 0.5)) / n));
+      pts.push(add(add(a.p, mul(a.n, depth)), mul(a.t, step * 0.08)), sd.at(d0 + step).p);
     }
-  }
-  const last = at(total - skip).p;
-  d += `Q${f2(lerp(last, notch, 0.5))} ${f2(notch)}Z`;
+    return { pts, mid: (k: number) => sd.at(sd.total * k).p };
+  };
+  const right = teeth(1);
+  const left = teeth(-1);
+  const lineTo = (pts: Pt[]) => pts.map((p) => `L${f2(p)}`).join('');
+  // up the right side to the tip, then down the left side to the notch
+  const d =
+    `M${f2(notch)}Q${f2(lerp(notch, right.pts[0], 0.5))} ${f2(right.pts[0])}` +
+    lineTo(right.pts.slice(1)) +
+    `L${f2(apex)}` +
+    lineTo([...left.pts].reverse()) +
+    `Q${f2(lerp(left.pts[0], notch, 0.5))} ${f2(notch)}Z`;
 
   const pl = new Plate(pen);
   pl.lines(quad([0, L * 0.02], [L * 0.02, -st * 0.5], B), 0.95);
@@ -124,18 +140,17 @@ export function muscadineLeaf(L: number, pen: number, seed = 1, shade: 1 | -1 = 
   // shading: short strokes in from the margin on one side, longer toward the base,
   // and on a big leaf a second, shorter run across them where the leaf turns into shadow
   let h = '';
-  const strokes = Math.round(nTeeth * (simple ? 1.8 : 3));
+  const shaded = shade > 0 ? right : left;
+  const strokes = simple ? 11 : 26;
   const into = lerp(B, C, 0.35);
   for (let i = 0; i < strokes; i++) {
     const t = (i + 0.5) / strokes;
-    const dd = shade > 0 ? skip + t * (half - skip) : total - skip - t * (half - skip);
-    const { p } = at(dd);
-    const inward = lerp(p, into, 0.18 + 0.24 * (1 - t) + r() * 0.05);
-    h += line(lerp(p, inward, 0.08), inward);
+    const p = shaded.mid(0.08 + t * 0.84);
+    const inward = lerp(p, into, 0.2 + 0.24 * (1 - t) + r() * 0.05);
+    h += line(lerp(p, inward, 0.12), inward);
     if (!simple && L > 60 && t > 0.15 && t < 0.75 && i % 2) {
-      const q = lerp(p, into, 0.1);
-      const along2 = at(dd + (shade > 0 ? 1 : -1) * L * 0.07).p;
-      const q2 = lerp(along2, into, 0.2);
+      const q = lerp(p, into, 0.14);
+      const q2 = lerp(shaded.mid(0.08 + t * 0.84 + 0.06), into, 0.22);
       h += line(q, q2);
     }
   }
@@ -217,6 +232,26 @@ export interface MuscadineOpts {
   simple?: boolean;
   /** told where each full-grown leaf lies (its middle, size and heading), to find a perch for a butterfly */
   onLeaf?: (middle: Pt, L: number, deg: number) => void;
+  /**
+   * A box [x0, y0, x1, y1] the vine keeps to: near its edge a leaf turns in along the
+   * vine or grows smaller (as a vine does against a wall), a tendril turns in, and a
+   * bunch of grapes that would hang out of it is left off.
+   */
+  within?: [number, number, number, number];
+}
+
+/**
+ * The ground a leaf covers, to keep it inside a box: a circle that holds the
+ * whole blade at any angle (measured: a leaf reaches 1.26 of its length from
+ * the vine and 0.64 to each side).
+ */
+function leafReach(pt: Pt, a: number, L: number): Pt[] {
+  const f = dir(a);
+  const n: Pt = [-f[1], f[0]];
+  const c = add(pt, mul(f, L * 0.62));
+  // and the two round lobes either side of the stalk, which stand out wider near the vine
+  const lobes = [0.04, 0.14, 0.26].flatMap((along) => [1, -1].map((s) => add(pt, add(mul(f, L * along), mul(n, s * L * 0.58)))));
+  return [...Array.from({ length: 16 }, (_, i) => add(c, mul(dir(i * 22.5), L * 0.67))), ...lobes];
 }
 
 /**
@@ -248,26 +283,53 @@ export function muscadineVine(ctrl: Pt[], pen: number, seed = 1, o: MuscadineOpt
   let side = o.first ?? 1;
   let k = 0;
   const end = path.total - L0 * 0.65;
+  const inside = (pts: Pt[]) => !o.within || pts.every(([x, y]) => x >= o.within![0] && x <= o.within![2] && y >= o.within![1] && y <= o.within![3]);
+  /** the leaf's heading and size, turned in toward the vine or made smaller until it fits the box (null: leave it off) */
+  const fit = (pt: Pt, a: number, deg: number, L: number): [number, number] | null => {
+    for (const shrink of [1, 0.86, 0.74, 0.62]) {
+      for (let turnIn = 0; turnIn <= 40; turnIn += 8) {
+        // turn the leaf in toward the way the vine is growing
+        const toward2 = a + Math.sign(((deg - a + 540) % 360) - 180) * turnIn;
+        if (inside(leafReach(pt, toward2, L * shrink))) return [toward2, L * shrink];
+      }
+    }
+    return null;
+  };
   for (let dd = node * 0.55; dd < end; dd += node * (0.88 + r() * 0.24), k++, side = -side as 1 | -1) {
     const { pt, deg } = along(path, dd);
     const t = dd / end;
     if (!o.bare?.includes(k)) {
-      const L = L0 * (1 - 0.38 * t) * (0.78 + r() * 0.36);
-      const a = deg + side * (54 + (o.splay ?? 0) + (r() - 0.5) * 34);
+      const L1 = L0 * (1 - 0.38 * t) * (0.78 + r() * 0.36);
+      const a1 = deg + side * (54 + (o.splay ?? 0) + (r() - 0.5) * 34);
       // some leaves are turned a little away from us, so they look narrower; some show their other side
-      leaves += place(muscadineLeaf(L, pen, seed * 13 + k, side, r() < 0.45 ? 0.68 + r() * 0.24 : 1, o.simple), pt[0], pt[1], toward(a), 1, r() < 0.3);
-      o.onLeaf?.(add(pt, mul(dir(a), L * 0.7)), L, a);
+      const narrow = r() < 0.45 ? 0.68 + r() * 0.24 : 1;
+      const flip = r() < 0.3;
+      const fits = fit(pt, a1, deg, L1);
+      if (fits) {
+        const [a, L] = fits;
+        leaves += place(muscadineLeaf(L, pen, seed * 13 + k, side, narrow, o.simple), pt[0], pt[1], toward(a), 1, flip);
+        o.onLeaf?.(add(pt, mul(dir(a), L * 0.7)), L, a);
+      }
     }
-    if (o.grapes?.includes(k)) {
-      // the bunch leaves the vine opposite the leaf on a short stalk, then hangs
-      const out = deg - side * 70;
-      const ped = L0 * (0.18 + r() * 0.08);
-      const p1 = add(pt, mul(dir(out), ped));
-      const p2 = add(p1, [0, ped * 0.6]);
+    // the bunch leaves the vine opposite the leaf on a short stalk, then hangs
+    const out = deg - side * 70;
+    const ped = L0 * (0.18 + r() * 0.08);
+    const p1 = add(pt, mul(dir(out), ped));
+    const p2 = add(p1, [0, ped * 0.6]);
+    const C = o.cluster ?? 64;
+    const bunchFits = inside([add(p2, [-C * 0.62, C * 0.35]), add(p2, [C * 0.62, C * 0.35]), add(p2, [0, C * 1.65]), add(p2, [-C * 0.55, C * 1.1]), add(p2, [C * 0.55, C * 1.1])]);
+    const tl = L0 * (0.55 + r() * 0.2);
+    const turns = 1.8 + r() * 0.6;
+    const tilt = r();
+    const ang = (r() - 0.5) * 16;
+    if (o.grapes?.includes(k) && bunchFits) {
       grapes += new Plate(pen).lines(spline([pt, lerp(pt, p1, 0.6), p1, p2]), 0.8).toString();
-      grapes += place(grapeCluster(o.cluster ?? 64, pen, seed * 7 + k, 9 + Math.round(r() * 4)), p2[0], p2[1], (r() - 0.5) * 16);
+      grapes += place(grapeCluster(C, pen, seed * 7 + k, 9 + Math.round(tilt * 4)), p2[0], p2[1], ang);
     } else {
-      tendrils += place(tendril(L0 * (0.55 + r() * 0.2), 1.8 + r() * 0.6, pen, seed + k * 5), pt[0], pt[1], deg - side * (38 + r() * 18), 1, side > 0);
+      // a tendril reaching out opposite the leaf (turned in along the vine if it would leave the box)
+      let td = deg - side * (38 + tilt * 18);
+      for (let i = 0; i < 6 && !inside([add(pt, mul(dir(td), tl * 0.85))]); i++) td += side * 12;
+      if (inside([add(pt, mul(dir(td), tl * 0.85))])) tendrils += place(tendril(tl, turns, pen, seed + k * 5), pt[0], pt[1], td, 1, side > 0);
     }
   }
   // two small new leaves just short of the curl

@@ -45,6 +45,12 @@ export const site = {
   /** Footer credit for the engagement photos, e.g. 'Engagement photos by …'. */
   photoCredit: '',
 
+  /**
+   * Your Zola registry. The Registry page links here; set it to '' to show
+   * "Opening in <registryOpens>" instead.
+   */
+  zolaUrl: 'https://www.zola.com/registry/markandallyapril24',
+
   registryOpens: 'December',
   invitationsSend: 'early 2027',
 

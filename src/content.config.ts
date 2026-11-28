@@ -27,6 +27,12 @@ const faq = defineCollection({
   schema: z.object({ question: z.string(), answer: z.string() }),
 });
 
+/** The Registry page's list of what's on Zola. */
+const registry = defineCollection({
+  loader: file('src/content/registry.yaml'),
+  schema: z.object({ name: z.string(), note: z.string() }),
+});
+
 const charities = defineCollection({
   loader: file('src/content/charities.yaml'),
   schema: z.object({ name: z.string(), blurb: z.string(), url: z.string(), ein: z.string().optional() }),
@@ -62,4 +68,4 @@ const robots = defineCollection({
   }),
 });
 
-export const collections = { chapters, places, faq, charities, robots };
+export const collections = { chapters, places, faq, registry, charities, robots };

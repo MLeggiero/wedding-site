@@ -26,6 +26,8 @@ Everything is plain text: edit on GitHub's web editor and commit, and the site r
 | Secret Registry chip-in handles (Venmo, PayPal) | `src/config.ts` (`venmoHandle`, `paypalHandle`) |
 | FAQ | `src/content/faq.yaml` |
 | Athens field guide | `src/content/places.yaml` |
+| Zola registry link | `src/config.ts` (`zolaUrl`) |
+| What the Registry page lists from Zola (funds, gift lists) | `src/content/registry.yaml` |
 | Charities | `src/content/charities.yaml` |
 | Photo alt text and crop focus | `src/lib/photos.ts` |
 

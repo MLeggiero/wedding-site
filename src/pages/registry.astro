@@ -10,11 +10,7 @@ import { photo } from '../lib/photos';
 import { site } from '../config';
 
 const charities = (await getCollection('charities')).map((c) => c.data);
-const registry = [
-  { name: 'Honeymoon fund', note: 'our first adventure together' },
-  { name: 'Home & garden', note: 'a short list for our first home' },
-  { name: 'Giving back', note: 'gifts in our honor to two causes we love' },
-];
+const registry = (await getCollection('registry')).map((r) => r.data);
 ---
 
 <Base title="Registry" description="Ally & Mark’s registry: a honeymoon fund, a few gifts and two causes close to their hearts.">
@@ -26,7 +22,7 @@ const registry = [
         <HeroFrame photo={photo('garden-redbud')} art="arch" sizes="(min-width: 60rem) 26rem, 80vw" butterfly={{ kind: 'tiger-swallowtail', at: [920, 914], size: 190, rot: -16, tilt: [24, 22] }} />
       </div>
       <PaperCard class="gifts__card" sprigs="two" width="fill" as="section">
-        <p class="tag">Opening in {site.registryOpens}</p>
+        {!site.zolaUrl && <p class="tag">Opening in {site.registryOpens}</p>}
         <h2 class="cc-title gifts__title">Our registry</h2>
         <ul class="gift-list">
           {
@@ -38,6 +34,13 @@ const registry = [
             ))
           }
         </ul>
+        {
+          site.zolaUrl && (
+            <a class="btn btn--small gifts__zola" href={site.zolaUrl} target="_blank" rel="noopener">
+              View on Zola<span class="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          )
+        }
       </PaperCard>
     </div>
 
@@ -72,8 +75,9 @@ const registry = [
     width: min(100%, 28rem);
     margin-inline: auto;
   }
+  /* room at the sides for the corner sprigs, so the screen edge never cuts them */
   .gifts :global(.gifts__card) {
-    width: min(100%, 30rem);
+    width: min(100% - 3.5rem, 30rem);
     margin-inline: auto;
     text-align: center;
   }
@@ -106,6 +110,9 @@ const registry = [
     font-style: italic;
     font-size: 1.1rem;
     color: var(--soft);
+  }
+  .gifts__zola {
+    margin-top: 1.6rem;
   }
   :global(.gifts__give) {
     margin-top: clamp(4rem, 9vw, 6rem);
@@ -141,10 +148,13 @@ const registry = [
       --duck-walk: 2rem;
     }
   }
-  @media (min-width: 52rem) {
+  /* photo and card side by side only once the card has room to breathe */
+  @media (min-width: 60rem) {
     .gifts {
       grid-template-columns: 28rem 1fr;
     }
+  }
+  @media (min-width: 52rem) {
     .causes {
       grid-template-columns: 1fr 1fr;
     }

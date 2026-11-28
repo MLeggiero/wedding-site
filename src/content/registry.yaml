@@ -1,0 +1,11 @@
+# What's on our Zola registry, listed on the Registry page above the "View on
+# Zola" button (the Zola link itself is zolaUrl in src/config.ts).
+# Entries appear in id order, so keep the two-digit prefixes (01-, 02-, …).
+
+- id: 01-honeymoon
+  name: Honeymoon fund
+  note: our first adventure together
+
+- id: 02-home-garden
+  name: Home & garden
+  note: a short list for our first home

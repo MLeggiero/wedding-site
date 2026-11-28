@@ -1,8 +1,8 @@
 ---
 // The photo's panel on the home page, after the reply card of Ally & Mark's
-// invitation: torn off along a perforated line, the photo sits in an oval
-// wreathed in jessamine, with muscadines scrolling out to each side on wider
-// screens (lib/invite-art.ts). Below it, the days left, between two rules.
+// invitation: the photo sits in an oval wreathed in jessamine, with
+// muscadines scrolling out to each side on wider screens
+// (lib/invite-art.ts). Below it, the days left, between two rules.
 import Flora from './Flora.astro';
 import Photo from './Photo.astro';
 import Countdown from './Countdown.astro';
@@ -21,7 +21,6 @@ const windowStyle = (v: 'wide' | 'tall') => {
 ---
 
 <section class="keepsake" aria-label="Ally and Mark">
-  <div class="keepsake__perf" aria-hidden="true"></div>
   <div class="keepsake__card">
     <div class="keepsake__window keepsake__window--tall" style={windowStyle('tall')}>
       <!-- the photo is cropped to fill the oval's height, so it needs about 1.35 times the card's
@@ -42,14 +41,7 @@ const windowStyle = (v: 'wide' | 'tall') => {
 
 <style>
   .keepsake {
-    padding: clamp(1.5rem, 4vw, 2.75rem) clamp(0.35rem, 1.5vw, 1.5rem) clamp(2.5rem, 6vw, 4rem);
-  }
-  /* the perforation the reply card tears off along */
-  .keepsake__perf {
-    height: 1px;
-    width: min(100%, 78rem);
-    margin: 0 auto clamp(1.5rem, 4vw, 2.75rem);
-    background: repeating-linear-gradient(90deg, var(--rule) 0 7px, transparent 7px 13px);
+    padding: clamp(2rem, 5vw, 3.25rem) clamp(0.35rem, 1.5vw, 1.5rem) clamp(2.5rem, 6vw, 4rem);
   }
   .keepsake__card {
     position: relative;

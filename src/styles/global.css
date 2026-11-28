@@ -1,19 +1,19 @@
 /* ==========================================================================
    Global tokens and base styles: a botanical-engraving wedding suite.
-   Sage ink on ivory paper; Corinthia script, spaced Cormorant capitals,
-   Cormorant italic and EB Garamond for reading.
+   Olive ink on white paper, after the invitation; Corinthia script, spaced
+   Cormorant capitals, Cormorant italic and EB Garamond for reading.
    ========================================================================== */
 
 :root {
-  /* palette (contrast on --paper: text 8.6, heading 6.1, soft 5.2, ink 4.3) */
-  --paper: #efede6; /* ivory paper; also the fill inside the engraved art */
-  --paper-2: #f7f5ef; /* cards and fields */
-  --ink: #61746a; /* the engraver's sage ink: line art, rules, large script */
-  --heading: #4a5c51; /* capitals, titles, labels */
-  --text: #38453d; /* reading text */
-  --soft: #56665b; /* italic notes */
-  --rule: rgb(97 116 106 / 0.45); /* hairlines */
-  --wash: rgb(97 116 106 / 0.07); /* the faintest sage tint (hover, selected) */
+  /* palette (contrast on --paper: text 9.3, heading 6.1, soft 6.8, ink 4.1) */
+  --paper: #faf9f3; /* soft white card stock; also the fill inside the engraved art */
+  --paper-2: #fefdf9; /* fields, and a card lifted on hover */
+  --ink: #757e3c; /* the engraver's olive ink: line art, rules, large script */
+  --heading: #5c6331; /* capitals, titles, labels */
+  --text: #42462a; /* reading text */
+  --soft: #555b30; /* italic notes */
+  --rule: rgb(117 126 60 / 0.5); /* hairlines */
+  --wash: rgb(117 126 60 / 0.07); /* the faintest olive tint (hover, selected) */
 
   --font-script: 'Corinthia', 'Snell Roundhand', cursive;
   --font-caps: 'Cormorant Garamond Variable', 'Cormorant Garamond', Georgia, serif;

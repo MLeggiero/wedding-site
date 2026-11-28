@@ -13,8 +13,8 @@
 // leave it out and stay light (see the detail style in lib/flora.ts); `lod`
 // gives a part a simpler second version for small sizes.
 
-export const INK = '#61746a';
-export const PAPER = '#efede6';
+export const INK = '#757e3c';
+export const PAPER = '#faf9f3';
 
 export type Pt = [number, number];
 

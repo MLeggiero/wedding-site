@@ -1,0 +1,49 @@
+---
+// An engraved ribbon banner carrying a line of text along its curve (the
+// names on the home page), drawn inline so the words are real text in the
+// page's own italic. Size it with CSS width; the words scale with it.
+import { ribbon, type RibbonOpts } from '../lib/ornament';
+import { INK } from '../lib/engrave';
+import { PEN } from '../lib/flora';
+
+interface Props {
+  text: string;
+  /** a unique id on the page, for the text's path */
+  id: string;
+  /** the ribbon's shape, in drawing units (about one unit to a pixel at its widest) */
+  shape: RibbonOpts;
+  /** the words' size, in the same units */
+  size: number;
+  seed?: number;
+  class?: string;
+}
+const { text, id, shape, size, seed = 1, class: cls } = Astro.props;
+const rb = ribbon(PEN, shape, seed);
+const [x, y, w, h] = rb.box;
+---
+
+<svg class:list={['ribbon', cls]} viewBox={`${x} ${y} ${w} ${h}`} width={w} height={h} aria-hidden="true" focusable="false">
+  <g class="ribbon__art" stroke={INK} stroke-linecap="round" stroke-linejoin="round" set:html={rb.markup} />
+  <path id={id} d={rb.text} fill="none" stroke="none" />
+  <text class="ribbon__text" font-size={size} fill={INK}>
+    <textPath href={`#${id}`} startOffset="50%" text-anchor="middle">{text}</textPath>
+  </text>
+</svg>
+
+<style>
+  .ribbon {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+  .ribbon :global(path) {
+    vector-effect: non-scaling-stroke;
+  }
+  .ribbon__text {
+    font-family: var(--font-caps);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    fill: var(--heading);
+  }
+</style>

@@ -15,8 +15,8 @@ interface Props {
   photo: PhotoT;
   alt?: string;
   sizes?: string;
-  /** 'hero': the full wreath (home page); 'arch': the lighter frame for inner pages */
-  art?: 'hero' | 'arch';
+  /** the frame's plants (only the inner pages' arch remains; the home page has its own invitation frame) */
+  art?: 'arch';
   /** flip the plants left↔right (the arch art only; its file is symmetric) */
   mirror?: boolean;
   /** load the photo first (above the fold) */
@@ -25,7 +25,7 @@ interface Props {
   butterfly?: { kind: ButterflyKind; pose?: 'open' | 'closed'; at: [number, number]; size?: number; rot?: number; tilt?: [number, number] };
   class?: string;
 }
-const { photo, alt, sizes = '(min-width: 64rem) 34rem, 92vw', art = 'hero', mirror = false, priority = art === 'hero', butterfly, class: cls } = Astro.props;
+const { photo, alt, sizes = '(min-width: 64rem) 34rem, 92vw', art = 'arch', mirror = false, priority = false, butterfly, class: cls } = Astro.props;
 const back = `${art}-back` as ArtName;
 const front = `${art}-front` as ArtName;
 

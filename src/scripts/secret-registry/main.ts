@@ -133,7 +133,7 @@ async function start() {
     const ball = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 10), new THREE.MeshStandardMaterial({ color: '#6f5f50', roughness: 1 }));
     ball.scale.y = 0.7;
     seedling.add(ball);
-    const frondMat = new THREE.MeshStandardMaterial({ color: '#6f8f72', roughness: 0.75, side: THREE.DoubleSide });
+    const frondMat = new THREE.MeshStandardMaterial({ color: '#7a874f', roughness: 0.75, side: THREE.DoubleSide });
     for (let i = 0; i < 7; i++) {
       const f = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.2, 5), frondMat);
       const a = (i / 7) * Math.PI * 2;
@@ -344,7 +344,7 @@ async function start() {
 
   // ---------------------------------------------------------------- selection
   // a fine double rule on the floor, like the borders of the cards
-  const ringMat = new THREE.MeshBasicMaterial({ color: '#4a5c51', transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide });
+  const ringMat = new THREE.MeshBasicMaterial({ color: '#5c6331', transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide });
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.386, 0.4, 72), ringMat);
   ring.add(new THREE.Mesh(new THREE.RingGeometry(0.43, 0.436, 72), ringMat));
   ring.rotation.x = -Math.PI / 2;

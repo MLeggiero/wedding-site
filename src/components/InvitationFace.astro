@@ -1,0 +1,231 @@
+---
+// The top of the home page, set like the face of Ally & Mark's printed
+// invitation: a dense engraved frame of native plants (lib/invite-art.ts)
+// round a line of script, the names on a ribbon, the date between fine
+// rules, and the place in spaced capitals and italics. The frame comes in
+// two shapes, wide for larger screens and tall for phones; the words are
+// sized to the card, so the whole face scales like a printed card.
+import Flora from './Flora.astro';
+import Ribbon from './Ribbon.astro';
+import Butterfly from './Butterfly.astro';
+import { site } from '../config';
+import { invitePerch } from '../lib/invite-art';
+import { artView } from '../lib/art';
+
+const [year, month, day] = site.date.split('-').map(Number);
+const when = new Date(Date.UTC(year, month - 1, day));
+const weekday = when.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
+const monthName = when.toLocaleDateString('en-US', { month: 'long', timeZone: 'UTC' });
+const ordinal = (n: number) => (n % 100 >= 11 && n % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'));
+---
+
+<section class="invite" aria-label="Save the date">
+  <div class="invite__card">
+    <div class="invite__art" aria-hidden="true">
+      <Flora name="invite-wide" fill class="invite__frame invite__frame--wide">
+        <Butterfly kind="tiger-swallowtail" view={artView('invite-wide')} {...invitePerch('wide')} eager />
+      </Flora>
+      <Flora name="invite-tall" fill class="invite__frame invite__frame--tall">
+        <Butterfly kind="tiger-swallowtail" view={artView('invite-tall')} {...invitePerch('tall')} />
+      </Flora>
+    </div>
+
+    <div class="invite__face">
+      <p class="invite__lead t-script">save the date <span class="invite__lead-2">for the wedding of</span></p>
+      <h1 class="invite__names">
+        <span class="visually-hidden">{site.first} &amp; {site.second}</span>
+        <Ribbon class="invite__ribbon invite__ribbon--wide" id="names-wide" text={`${site.first} & ${site.second}`} shape={{ a: 300, h: 46, arch: 22 }} size={64} seed={3} />
+        <Ribbon class="invite__ribbon invite__ribbon--tall" id="names-tall" text={`${site.first} & ${site.second}`} shape={{ a: 158, h: 36, arch: 12, tail: 64, drop: 36, droop: 14 }} size={48} seed={4} />
+      </h1>
+
+      <p class="visually-hidden">{site.dateLong}</p>
+      <div class="datelock" aria-hidden="true">
+        <span class="datelock__side">{weekday}</span>
+        <span class="datelock__mid">
+          <svg class="datelock__month" viewBox="0 0 160 46">
+            <path id="month-arc" d="M18,44 A78,78 0 0 1 142,44" fill="none" />
+            <text><textPath href="#month-arc" startOffset="50%" text-anchor="middle">{monthName.toUpperCase()}</textPath></text>
+          </svg>
+          <span class="datelock__day">{day}{ordinal(day)}</span>
+        </span>
+        <span class="datelock__side">{year}</span>
+      </div>
+
+      <p class="invite__venue t-caps">{site.venue}</p>
+      <p class="invite__place t-italic">{site.city}</p>
+      <p class="invite__note t-italic">formal invitation to follow</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .invite {
+    padding: clamp(0.5rem, 2vw, 1.5rem) clamp(0.35rem, 1.5vw, 1.5rem) 0;
+  }
+  .invite__card {
+    position: relative;
+    container-type: inline-size;
+    display: grid;
+    width: min(100%, 34rem);
+    margin-inline: auto;
+    /* the tall frame is 700 × 1040; if the words ever need more room (a large text
+       setting), the card grows and the frame stretches with it */
+    aspect-ratio: 700 / 1040;
+  }
+  .invite__art {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .invite__art :global(.invite__frame--wide) {
+    display: none;
+  }
+  .invite__face {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    /* the frame's clear middle: inset 74 at the sides, 150 at the top, 130 at the foot */
+    padding: 21.4% 10.6% 18.6%;
+    text-align: center;
+  }
+
+  /* "save the date / for the wedding of", in script, set at a slant like a pen line */
+  .invite__lead {
+    font-size: max(2rem, 11.2cqw);
+    line-height: 0.92;
+    rotate: -5deg;
+    margin-bottom: 0.08em;
+  }
+  .invite__lead-2 {
+    display: block;
+    padding-left: 0.9em;
+  }
+
+  .invite__names {
+    width: 100%;
+    margin: 0;
+  }
+  .invite__names :global(.invite__ribbon) {
+    /* the ribbon reaches out over the plants at the sides */
+    width: 112%;
+    margin-inline: -6%;
+  }
+  .invite__names :global(.invite__ribbon--wide) {
+    display: none;
+  }
+
+  /* the date between fine rules, the month arched over the day */
+  .datelock {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.6em;
+    width: 90%;
+    margin-top: 0.35em;
+    font-family: var(--font-caps);
+    font-size: max(1rem, 5cqw);
+    color: var(--heading);
+  }
+  .datelock__side {
+    padding: 0.18em 0 0.24em;
+    border-block: 1px solid var(--rule);
+    font-style: italic;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    font-variant-numeric: lining-nums;
+  }
+  .datelock__mid {
+    display: grid;
+    justify-items: center;
+  }
+  .datelock__month {
+    width: 4.2em;
+    height: auto;
+    margin-bottom: -0.35em;
+    overflow: visible;
+    fill: var(--heading);
+    font-family: var(--font-caps);
+    font-weight: 600;
+    font-size: 25px;
+    letter-spacing: 0.18em;
+  }
+  .datelock__day {
+    font-style: italic;
+    font-weight: 600;
+    font-size: 1.7em;
+    line-height: 1;
+    font-variant-numeric: lining-nums;
+  }
+
+  .invite__venue {
+    margin-top: 0.85em;
+    max-width: 20em;
+    font-size: max(0.92rem, 4.3cqw);
+    line-height: 1.5;
+    letter-spacing: 0.24em;
+    margin-right: -0.24em;
+  }
+  .invite__place {
+    margin-top: 0.15em;
+    font-size: max(1.1rem, 5.6cqw);
+    letter-spacing: 0.1em;
+  }
+  .invite__note {
+    margin-top: 0.35em;
+    font-size: max(1rem, 4.6cqw);
+  }
+
+  /* tablets and desktops: the wide frame, everything sized to it */
+  @media (min-width: 56rem) {
+    .invite__card {
+      width: min(100%, 78rem);
+      aspect-ratio: 1400 / 880;
+    }
+    .invite__face {
+      /* the wide frame is 1400 × 880, its clear middle inset 250 at the sides, 170 at the top, 150 at the foot */
+      padding: 12.1% 17.9% 10.7%;
+    }
+    .invite__art :global(.invite__frame--wide) {
+      display: block;
+    }
+    .invite__art :global(.invite__frame--tall) {
+      display: none;
+    }
+    .invite__names :global(.invite__ribbon--wide) {
+      display: block;
+      width: 84%;
+      margin-inline: auto;
+    }
+    .invite__names :global(.invite__ribbon--tall) {
+      display: none;
+    }
+    .invite__lead {
+      font-size: max(2rem, 4.6cqw);
+    }
+    .invite__lead-2 {
+      display: inline;
+      padding-left: 0;
+    }
+    .datelock {
+      width: min(100%, 24em);
+      font-size: max(1.05rem, 1.95cqw);
+    }
+    .datelock__month {
+      width: 4.6em;
+    }
+    .invite__venue {
+      max-width: none;
+      font-size: max(0.92rem, 1.45cqw);
+    }
+    .invite__place {
+      font-size: max(1.1rem, 2cqw);
+    }
+    .invite__note {
+      font-size: max(1rem, 1.6cqw);
+    }
+  }
+</style>

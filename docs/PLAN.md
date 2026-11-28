@@ -7,6 +7,7 @@
 > **Direction revised (2026-11-10, from your feedback):** cozy *maximalist* Southern conservatory, plants native to the southeastern US only, four photos in all, short copy, fancier type. Guests can now send a favorite photo and request songs. §3 describes the new design system; the house rules (and the 100-point rubric every design must clear) live in `CLAUDE.md`. Every page now uses it.
 > **Robot room built (2026-11-10):** the robot room is live behind a duck on the Registry page (your request: that's the only way in). The robots are their makers' official 3D models, simplified and moving on their real joints, with a steerable Microduck. The live MuJoCo duck remains a follow-up; see §10.6.
 > **Redesigned as an engraved invitation (2026-11-10, from your feedback):** the dark, gilded look read as too Christmassy and cartoony, so the whole site is now fine sage line engravings on ivory paper, like a letterpress invitation (§3). The robot room is now the plainly named **Secret Registry**, in a daylit conservatory drawn the same way; the leader arm is gone and the reBot Arm lists just its two kits. The duck that leads there now waddles along the foot of the Registry page.
+> **Matched to the printed invitation (2026-11-28, from your request):** the site now follows the invitation design you shared (a grapevine border, the names on a ribbon, a reply card with an oval): olive ink on white paper instead of sage on ivory, and the home page is set as the face of the invitation, with a dense engraved frame, the names on a ribbon and the date between fine rules, then a perforation and the photo in an oval wreath like the reply card. Muscadine, the South's own grape, takes the place of the invitation's grapevines, here and in the corners of every page (§3).
 > A **GitHub Pages** site published straight from this repo. Security isn't a goal (it's a wedding website). Everything lives here except RSVP answers and the guest list, which stay in a Google Sheet.
 
 ---
@@ -15,8 +16,8 @@
 
 | Area | Decision |
 |---|---|
-| Concept | **A botanical-engraving wedding invitation** (revised twice, from an airy Victorian glasshouse and then a dark, gilded conservatory): fine sage line drawings of southeastern native plants on ivory paper, abundant around every section |
-| Photos | **Four in all:** #35 (home hero, deep-pink blossoms) and #20 (the ring), plus two of the garden's own: the conservatory (Travel) and a redbud in bloom (Registry) |
+| Concept | **A botanical-engraving wedding invitation** (revised twice, from an airy Victorian glasshouse and then a dark, gilded conservatory, then matched to the printed invitation): fine olive line drawings of southeastern native plants on white paper, abundant around every section |
+| Photos | **Four in all:** #35 (home page, in the oval wreath; deep-pink blossoms) and #20 (the ring), plus two of the garden's own: the conservatory (Travel) and a redbud in bloom (Registry) |
 | Guest features | **Share a photo** (to a private Google Drive folder) and **Request a song** (logged to a Google Sheet; the Spotify playlist is shown on the page). Both go through one Apps Script web app (`apps-script/`). |
 | Names | **Ally & Mark**, with an **A & M** monogram |
 | Address | `https://mleggiero.github.io/wedding-site/`, shared as a link and a QR code |
@@ -46,35 +47,36 @@
 
 ### 3.1 Mood
 
-A letterpress wedding invitation brought to the web: fine botanical engravings in sage ink on ivory paper, a thin script for the names, spaced capitals, lowercase italics. Plants native to the Southeast frame every section, from magnolia and dogwood to azaleas, jessamine, ferns and maypop: abundant, but refined. Flat line art only (no gradients, glows or drop shadows), and nothing Christmassy. The couple's rules (style, photos, the grading rubric) are in `CLAUDE.md`.
+A letterpress wedding invitation brought to the web, after the printed invitation itself: fine botanical engravings in olive ink on white paper, a thin script, names carried on an engraved ribbon, spaced capitals, lowercase italics. Plants native to the Southeast frame every section, from muscadine grapes, magnolia and dogwood to azaleas, jessamine, ferns and maypop: abundant, but refined. Flat line art only (no gradients, glows or drop shadows), and nothing Christmassy. The couple's rules (style, photos, the grading rubric) are in `CLAUDE.md`.
 
 ### 3.2 Palette
 
 | Role | Token | Hex |
 |---|---|---|
-| Paper | `--paper` | `#EFEDE6` (also the fill inside the drawings) |
-| Cards and fields | `--paper-2` | `#F7F5EF` |
-| Sage ink: line art, rules, the large script | `--ink` | `#61746A` |
-| Capitals, titles, labels | `--heading` | `#4A5C51` |
-| Reading text | `--text` | `#38453D` |
-| Italic notes | `--soft` | `#56665B` |
-| Hairlines (decorative) | `--rule` | sage at 45% |
+| Paper | `--paper` | `#FAF9F3`, a soft white card stock (also the fill inside the drawings) |
+| Fields, and a card lifted on hover | `--paper-2` | `#FEFDF9` |
+| Olive ink: line art, rules, the large script | `--ink` | `#757E3C`, sampled from the invitation |
+| Capitals, titles, labels, the names on the ribbon | `--heading` | `#5C6331` |
+| Reading text | `--text` | `#42462A` |
+| Italic notes | `--soft` | `#555B30` |
+| Hairlines (decorative) | `--rule` | olive at 50% |
 
 **Measured WCAG contrast** on paper (and on cards):
 
 | Pairing | Contrast |
 |---|---|
-| Reading text | 8.6:1 (9.2:1) |
-| Capitals, titles, labels | 6.1:1 (6.6:1) |
-| Italic notes | 5.2:1 (5.6:1) |
-| Sage ink (large script, borders, focus) | 4.3:1 (4.6:1); large text and non-text need 3:1 |
-| Card text on a pressed sage button | 6.6:1 |
+| Reading text | 9.3:1 (9.6:1) |
+| Capitals, titles, labels | 6.1:1 (6.3:1) |
+| Italic notes | 6.8:1 (7.1:1) |
+| Olive ink (large script, borders) | 4.1:1 (4.3:1); large text and non-text need 3:1 |
+| Card text on a pressed olive button | 6.3:1 |
 
 ### 3.3 Typography
 
 All self-hosted through Fontsource (OFL), so the site makes no Google Fonts requests.
 
-- **Names and titles:** Corinthia, a thin script, in solid sage ink (never clipped or gilded).
+- **Names and titles:** Corinthia, a thin script, in solid olive ink (never clipped or gilded). On the home page, as on the invitation, the script sets the opening line ("save the date for the wedding of", at a slant) and the names ride on an engraved ribbon in Cormorant Garamond italic, set along its curve as real text.
+- **The date, as on the invitation:** the weekday and the year in italics between fine rules, the month in small capitals arched over the day.
 - **Labels, dates, buttons:** Cormorant Garamond in widely spaced capitals.
 - **Small lines** ("save the date", "formal invitation to follow"): Cormorant Garamond italic, lowercase.
 - **Reading text and inputs:** EB Garamond (variable).
@@ -84,12 +86,16 @@ All self-hosted through Fontsource (OFL), so the site makes no Google Fonts requ
 | Component | What it is |
 |---|---|
 | `FloralSection` | A section framed by engraved plants: clusters hang from the line at the top and rise from the line at the foot. The section keeps clear ground for them (and, on phones, starts its heading below the hanging clusters), so plants never sit behind text, cards or buttons. Between two sections, a hairline the plants tuck behind. Mushrooms come up at the foot (`floor`, a different mix each side), and a butterfly can rest on a top cluster (`butterfly`). |
-| `HeroFrame` | A fine double-ruled arch around a photo, wreathed in engraved magnolia, dogwood, jessamine, fern, azalea and maypop |
+| `InvitationFace` | The top of the home page, set like the face of the invitation: a dense engraved frame (two muscadines climbing the sides and arching over the top, hung with grapes, with magnolia, dogwood, jessamine, a flame azalea, trillium, maypop, ferns and mushrooms), the script line, the names on a `Ribbon`, the ruled date, the venue in spaced capitals and the city in italics. Wide frame from 56rem, a tall one for phones and narrow tablets; the words are sized to the card, which grows (and the frame with it) if a large text setting needs more room. |
+| `Ribbon` | An engraved ribbon banner carrying a line of real text along its curve |
+| `Keepsake` | The photo's panel, after the reply card: a perforated line, then the photo in an oval wreathed in jessamine, with muscadines scrolling out to each side on wider screens, and the days until "I do" between two rules |
+| `HeroFrame` | On the inner pages, a fine double-ruled arch around a photo, wreathed in engraved magnolia, dogwood, jessamine, fern and azalea |
 | `PaperCard` | A card ruled like an invitation (an outer line and an inner rule), with engraved sprigs over its corners: all four, a diagonal pair, or the two top ones for a card that stands between a section's bottom clusters |
 | `SectionHeading` | Lowercase italic eyebrow, script title, engraved divider, one italic line |
 | `Divider` | A small dogwood blossom with a leafy sprig to each side |
 | `Flora` | Places one plant drawing as an image, with any drawings laid over it in the same coordinates (the mushrooms at the foot) |
 | `Butterfly` | A butterfly or moth perched on the plants, wings spread (seen at a slant) or closed (seen from the side); now and then it slowly moves its wings (still with reduced motion) |
+| `Monogram` | "A & M" in a small double-ruled oval, like the invitation's cartouche (in the footer) |
 | `SecretDuck` | The engraved duck that walks the line at the foot of the Registry page; the only link to the Secret Registry |
 | `.btn` | A double-ruled outline button in spaced capitals |
 
@@ -97,23 +103,26 @@ All self-hosted through Fontsource (OFL), so the site makes no Google Fonts requ
 
 - `src/lib/engrave.ts`: the drawing tools (leaves, petals, stems, hatching) and the species
 - `src/lib/stems.ts`: how the plants grow: a jessamine vine that weaves along a path and curls at its tip, a maypop climbing with tendrils, an azalea branch, a dogwood twig, a standing trillium; every leaf and flower is set on its stem and turned to follow it
+- `src/lib/muscadine.ts`: the muscadine, the South's own grape: round, toothed leaves with five veins, coiled tendrils, small loose bunches of big berries, and a woody vine that carries them and ends in a curl
+- `src/lib/ornament.ts` and `src/lib/invite-art.ts`: the invitation's ribbon and oval wreath, and the home page's frame and photo panel
 - `src/lib/flora.ts` and `src/lib/hero-art.ts`: the arrangements. Each spray grows from one place: the hanging corners from the page corner, the beds at the foot from the ground, the frames' sprays from the frame's corner, and the jessamine over each arch from behind its magnolia
 - `src/lib/fungi.ts` and `src/lib/insects.ts`: native mushrooms and insects, drawn the same way; `src/lib/woodland.ts` sets them among the plants
 - At build time, `src/lib/art.ts` writes each arrangement to a cached file in `/flora/*.svg`, so pages stay small and the plants load once for the whole site. The pen keeps the same weight on screen at every size.
-- **Detail by size:** shading is drawn as its own class of line, and each file leaves it out when it is shown small (below half a screen pixel per drawing unit; a media query inside the SVG measures the image itself). Mushrooms, bugs and butterflies also carry a simpler version for small sizes, with fewer lines set further apart, so nothing turns into a smudge on a phone.
+- **Detail by size:** shading is drawn as its own class of line, and each file leaves it out when it is shown small (below half a screen pixel per drawing unit; a media query inside the SVG measures the image itself). Mushrooms, bugs, butterflies and grape bunches also carry a simpler version for small sizes, with fewer lines set further apart, so nothing turns into a smudge on a phone. The phone's invitation frame is drawn simpler still (leaves with fewer teeth and veins, no shading at all), which keeps it light to look at and to download.
+- **Small files:** path data is written as briefly as the SVG grammar allows. The densest drawings are the home page's: about 130 KB compressed for the phone frame, about 175 KB for the wide frame and for the wide photo panel (which loads only as you scroll to it).
 
 Every plant is native to the southeastern US:
 
 - **Flowers and shrubs:** Southern magnolia, flowering dogwood, Piedmont and flame azaleas, Sweet Betsy trillium (standing in the beds at the foot of each page).
-- **Vines:** Carolina jessamine, maypop.
+- **Vines:** muscadine grape (in place of the invitation's grapevines: hanging over every page's top corners and coming up in the beds at the foot), Carolina jessamine, maypop.
 - **Ferns:** Christmas fern.
 - **No tropicals.**
 
 And among them, native mushrooms and insects (Ally's idea), each where it would really be:
 
 - **Mushrooms, at the foot of every page:** yellow morels (up in Georgia woods in April), chanterelles, and turkey tail on a mossy fallen log. Each page has its own mix, and the two sides differ.
-- **On the plants:** a common eastern bumblebee at the maypop, a native convergent lady beetle on a dogwood leaf (desktop only: on a phone it would be a speck), and a gulf fritillary caterpillar on the maypop, its host plant.
-- **One butterfly or moth per page,** perched on a flower or leaf that holds still: an eastern tiger swallowtail (Georgia's state butterfly) on a native azalea, a luna moth on a magnolia or hanging from the jessamine, a gulf fritillary on a dogwood blossom, or the fritillary at rest with its wings closed, showing its silver-spotted underside (standing on a jessamine flower, or drinking at a maypop). Every so often it slowly moves its wings; with reduced motion it stays still.
+- **On the plants:** a common eastern bumblebee at the maypop, a native convergent lady beetle on a dogwood leaf, and a gulf fritillary caterpillar on the maypop, its host plant (the beetle, and on the home page the bee and the caterpillar, on wider screens only: on a phone they would be specks).
+- **One butterfly or moth per page,** perched on a flower or leaf that holds still: an eastern tiger swallowtail (Georgia's state butterfly) on a native azalea or, on the home page, on a muscadine leaf in the top-left corner as on the invitation, a luna moth on a magnolia or hanging from the jessamine, a gulf fritillary on a dogwood blossom, or the fritillary at rest with its wings closed, showing its silver-spotted underside (standing on a jessamine flower, or drinking at a maypop). Every so often it slowly moves its wings; with reduced motion it stays still.
 
 ### 3.5 Motion
 
@@ -156,12 +165,12 @@ On phones the menu opens as a full-screen engraved card.
 
 ### Home
 
-- **Hero,** set like the face of an invitation:
-  - SAVE THE DATE, then *Ally & Mark* in script.
-  - SATURDAY · APRIL 24 · 2027, a divider, the venue in italics.
-  - Photo #35 in the engraved, plant-wreathed `HeroFrame`.
-  - A ruled line counting the days until "I do", and "formal invitation to follow".
-- **Cards:** Our Story (#20), Travel (the conservatory), Registry (a redbud in bloom), with engraved corners hanging over them.
+- **The invitation's face** (`InvitationFace`), inside a dense engraved frame:
+  - *save the date for the wedding of* in script, at a slant, then *Ally & Mark* on an engraved ribbon.
+  - Saturday · APRIL arched over 24th · 2027, between fine rules.
+  - THE STATE BOTANICAL GARDEN OF GEORGIA, *Athens, Georgia*, *formal invitation to follow*.
+- **The reply card** (`Keepsake`): a perforated line, then photo #35 in an oval jessamine wreath with muscadines scrolling out to each side, and a ruled line counting the days until "I do".
+- **Cards:** Our Story (#20), Travel (the conservatory), Registry (a redbud in bloom), each photo in an oval like the reply card's.
 - **Join in:** two outline buttons, **Share a photo** and **Request a song**.
 
 ### Share a photo (public)
@@ -352,7 +361,7 @@ A Google Apps Script web app attached to that Sheet. It's free and needs no serv
 
 ### 10.1 Concept
 
-A conservatory by day, drawn like the rest of the site: ivory paper for the sky, a floor engraved in sage ink with a curved brick path, sage-painted glazing, and the site's engraved native plants standing in the room like the flats of a little theatre. The robots have the run of the place, and every robot doubles as a registry card. The page is called plainly what it is: **Secret Registry**. (It began as "After Hours", a night glasshouse with lanterns and fireflies; that read as too Christmassy.)
+A conservatory by day, drawn like the rest of the site: white paper for the sky, a floor engraved in olive ink with a curved brick path, olive-painted glazing, and the site's engraved native plants standing in the room like the flats of a little theatre. The robots have the run of the place, and every robot doubles as a registry card. The page is called plainly what it is: **Secret Registry**. (It began as "After Hours", a night glasshouse with lanterns and fireflies; that read as too Christmassy.)
 
 ### 10.2 The secret door
 
@@ -440,7 +449,7 @@ Tapping a robot opens a ruled paper card with:
   - The arm's solver works on the B601's real kinematics (base yaw, three pitch joints, wrist swing, gripper roll). It repots a fern seedling between two pots, gripper pointing down.
   - If a model fails to load, that robot falls back to its stylized portrait.
 - **Scene:**
-  - The conservatory by day: sage-painted glazing bars against an ivory sky, a stippled floor with an outlined brick path, a potting bench.
+  - The conservatory by day: olive-painted glazing bars against a white sky, a stippled floor with an outlined brick path, a potting bench.
   - A bronze armillary sphere, green with age, stands in the middle of the loop.
   - The site's engraved plant drawings stand around the room as paper flats, beyond the glass too, fading into the paper.
 - **"Take the controls":** steers Microduck kinematically (joystick, arrow keys or WASD), then it walks itself home. The MuJoCo-physics duck below is the upgrade path.
@@ -609,7 +618,7 @@ wedding-site/
 
 - **Accessibility:**
   - WCAG 2.2 AA
-  - 44px targets and visible sage focus rings
+  - 44px targets and visible focus rings
   - alt text on every photo
   - a keyboard-friendly lightbox, plus a 2D fallback for the robot room
 - **Performance:**

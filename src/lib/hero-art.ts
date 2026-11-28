@@ -1,12 +1,11 @@
-// The photo frames' artwork: a fine double-ruled arch around the photo with
-// engraved native plants. Drawn in one 1000×1300 coordinate system as two
-// layers (plants behind the photo; the frame and plants in front) that are
-// written out as SVG files at build time (see lib/art.ts) and stacked around
-// the photo by HeroFrame.astro.
-import { place, lod, magnoliaLeaf, magnoliaFlower, magnoliaBudTwig, dogwoodFlower, christmasFern, sprig, type Pt } from './engrave';
+// The photo frames' artwork on the inner pages: a fine double-ruled arch
+// around the photo with engraved native plants. Drawn in one 1000×1300
+// coordinate system as two layers (plants behind the photo; the frame and
+// plants in front) that are written out as SVG files at build time (see
+// lib/art.ts) and stacked around the photo by HeroFrame.astro.
+import { place, magnoliaLeaf, magnoliaFlower, magnoliaBudTwig, dogwoodFlower, christmasFern, type Pt } from './engrave';
 import { PEN, sway, type Arrangement } from './flora';
-import { jessamineVine, maypopVine, azaleaBranch, dogwoodSpray } from './stems';
-import { fritillaryCaterpillar, bumblebee } from './insects';
+import { jessamineVine, azaleaBranch, dogwoodSpray } from './stems';
 
 export const HERO_WINDOW = { left: 220, right: 780, top: 220, spring: 500, bottom: 1000, r: 280 };
 export const HERO_BOX = { w: 1000, h: 1300 };
@@ -24,49 +23,6 @@ const onArch = (radius: number, ...degs: number[]): Pt[] =>
   degs.map((d) => [500 + Math.cos((d * Math.PI) / 180) * radius, W.spring + Math.sin((d * Math.PI) / 180) * radius]);
 
 const VIEW: [number, number, number, number] = [-80, -40, 1160, 1420];
-
-// --- the home page hero: a magnolia at the top-left with a jessamine vine
-// running from it over the arch; a maypop climbing the right side from a
-// spray of azalea and dogwood at the foot; ferns at the foot of the left side
-// everything in the back layer sways a little: ferns, a sprig, magnolia leaves
-const heroBackSway = (p: number) => [
-  sway(christmasFern(260, p, 502, 0.3), 232, 1016, -122, 272, 1.6),
-  sway(sprig(250, p, 503, 7), 206, 1012, -6, 300, 1.6),
-  // magnolia leaves fanning out behind the flower at the top-left
-  ...[-22, -54, -86, -118, -150].map((a, i) => sway(magnoliaLeaf(204 - i * 8, p, 504 + i, i % 2 ? 1 : -1), 236, 334, a, 242, 1.8)),
-  ...[22, 50].map((a, i) => sway(magnoliaLeaf(150, p, 512 + i, i ? 1 : -1), 252, 318, a, 178, 1.8)),
-  // and behind the spray at the foot of the right side
-  ...[92, 128, 160].map((a, i) => sway(magnoliaLeaf(160 - i * 12, p, 516 + i, i % 2 ? -1 : 1), 800, 1008, a, 190, 1.8)),
-];
-
-const heroFrontArt = (p: number) =>
-  [
-    rules(p),
-    // the jessamine grows from behind the magnolia and runs over the arch, its trumpets facing out
-    jessamineVine(onArch(332, 214, 238, 262, 286, 310, 330), p, 521, { flowers: [2, 5, 8], out: -1, curl: -1, leaf: 38, amp: 6, wave: 150 }),
-    keystone(p),
-    // the magnolia in bloom, with a bud on its twig rising out of the cluster
-    place(magnoliaBudTwig(92, 150, p, 522, -0.12), 236, 330, -32),
-    place(magnoliaLeaf(150, p, 523, 1), 236, 338, 168),
-    place(magnoliaFlower(118, p, 524), 236, 330),
-    // the maypop climbs the right side, its leaves turned outward and a flower held out at the top
-    maypopVine([[812, 1004], [836, 900], [826, 800], [846, 700], [872, 630]], p, 526, { flowers: [3], flower: 54, leaf: 104, node: 92, first: 1, bare: [0, 1, 3] }),
-    // a gulf fritillary caterpillar feeding on a maypop leaf (its host plant), and a bumblebee at the flower
-    place(lod(fritillaryCaterpillar(54, p, 534), fritillaryCaterpillar(54, p, 534, true)), 852, 756, -10),
-    place(lod(bumblebee(46, p, 535), bumblebee(46, p, 535, true)), 838, 630, 22, 1, true),
-    // at the foot of the right side, springing from one place under a magnolia leaf: an azalea
-    // branch reaching out and a dogwood twig running along the base
-    dogwoodSpray([[812, 1022], [730, 1066], [636, 1082], [552, 1070]], p, 529, { leaves: [0.32, 0.64], leaf: 74, flower: 44, side: [{ t: 0.5, side: -1 }] }),
-    azaleaBranch([[812, 1018], [860, 998], [912, 954]], 80, p, 531),
-    place(magnoliaLeaf(124, p, 536, -1), 812, 1020, 128),
-  ].join('');
-
-export function heroBack(): Arrangement {
-  return { w: 1000, h: 1300, view: VIEW, markup: '', sway: heroBackSway(PEN) };
-}
-export function heroFront(): Arrangement {
-  return { w: 1000, h: 1300, view: VIEW, markup: heroFrontArt(PEN) };
-}
 
 // --- the inner pages' lighter frame: a magnolia at the top-left with a
 // jessamine vine over the arch, and a spray of azalea and dogwood at the foot

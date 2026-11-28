@@ -9,7 +9,8 @@ import {
   corner, cornerLow, vine, sprigMagnolia, sprigDogwood, sprigFern, sprigMaypop, divider,
   svgDocument, baseDocument, swayDocument, swayView, type Arrangement,
 } from './flora';
-import { heroBack, heroFront, archBack, archFront } from './hero-art';
+import { archBack, archFront } from './hero-art';
+import { inviteWide, inviteTall, keepsakeWide, keepsakeTall } from './invite-art';
 import { floorMorels, floorLog, floorChanterelles, butterflyWingsArt as wings, butterflyBodyArt as body, fritillaryClosedWingsArt, fritillaryClosedBodyArt } from './woodland';
 import { withBase } from './url';
 
@@ -22,10 +23,14 @@ const builders = {
   'sprig-fern': sprigFern,
   'sprig-maypop': sprigMaypop,
   divider,
-  'hero-back': heroBack,
-  'hero-front': heroFront,
   'arch-back': archBack,
   'arch-front': archFront,
+  // the face of the invitation on the home page, wide and tall
+  'invite-wide': inviteWide,
+  'invite-tall': inviteTall,
+  // the photo in its oval wreath below it
+  'keepsake-wide': keepsakeWide,
+  'keepsake-tall': keepsakeTall,
   // the forest floor at the foot of a section, laid over corner-low
   'floor-morels': floorMorels,
   'floor-log': floorLog,

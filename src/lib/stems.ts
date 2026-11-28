@@ -85,6 +85,8 @@ export interface JessamineOpts {
   out?: 1 | -1;
   /** which way the tip curls over */
   curl?: 1 | -1;
+  /** length of the trumpets */
+  trumpet?: number;
 }
 
 /**
@@ -118,7 +120,7 @@ export function jessamineVine(ctrl: Pt[], pen: number, seed = 1, o: JessamineOpt
       const ped = 7 + r() * 4;
       const base: Pt = [pt[0] + Math.cos((dir * Math.PI) / 180) * ped, pt[1] + Math.sin((dir * Math.PI) / 180) * ped];
       flowers += new Plate(pen).lines(`M${pt[0].toFixed(1)},${pt[1].toFixed(1)}L${base[0].toFixed(1)},${base[1].toFixed(1)}`, 0.6).toString();
-      flowers += place(jessTrumpet(58 + r() * 12, pen, seed + k), base[0], base[1], toward(dir));
+      flowers += place(jessTrumpet((o.trumpet ?? 58) * (1 + r() * 0.2), pen, seed + k), base[0], base[1], toward(dir));
     }
   }
   // two small new leaves just short of the curl
@@ -141,6 +143,9 @@ export interface MaypopOpts {
   first?: 1 | -1;
   /** the nodes whose leaf is left off (to keep a space open) */
   bare?: number[];
+  /** told where each flower and each full leaf is, to set a bee or a caterpillar on them */
+  onFlower?: (centre: Pt) => void;
+  onLeaf?: (base: Pt, deg: number, L: number) => void;
 }
 
 /**
@@ -167,6 +172,7 @@ export function maypopVine(ctrl: Pt[], pen: number, seed = 1, o: MaypopOpts = {}
       const a = (dir * Math.PI) / 180;
       // the leaf stalk is part of the leaf drawing: set the leaf so its stalk starts at the stem
       leaves += place(passionLeaf(L, pen, seed + k * 3), pt[0] + Math.cos(a) * L * 0.12, pt[1] + Math.sin(a) * L * 0.12, toward(dir));
+      o.onLeaf?.([pt[0] + Math.cos(a) * L * 0.12, pt[1] + Math.sin(a) * L * 0.12], dir, L);
     }
     stems += place(tendril(30 + r() * 10, 1.4 + r() * 0.5, pen, seed + k * 5), pt[0], pt[1], deg - side * (40 + r() * 15), 1, side > 0);
     if (o.flowers?.includes(k)) {
@@ -176,6 +182,7 @@ export function maypopVine(ctrl: Pt[], pen: number, seed = 1, o: MaypopOpts = {}
       const end: Pt = [pt[0] + Math.cos(a) * len, pt[1] + Math.sin(a) * len];
       stems += new Plate(pen).lines(`M${pt[0].toFixed(1)},${pt[1].toFixed(1)}Q${(pt[0] + Math.cos(a) * len * 0.5 + 4).toFixed(1)},${(pt[1] + Math.sin(a) * len * 0.5 - 4).toFixed(1)} ${end[0].toFixed(1)},${end[1].toFixed(1)}`, 0.6).toString();
       flowers += place(passionflower(o.flower ?? 48, pen, seed + k * 7), end[0], end[1]);
+      o.onFlower?.(end);
     }
   }
   const tip = along(path, path.total);

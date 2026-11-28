@@ -14,23 +14,23 @@ Read `docs/PLAN.md` for the full plan. These rules come from the couple and over
 
 | Criterion | Points |
 |---|---|
-| Direction fit: a botanical-engraving invitation, sage line art on ivory; abundant but refined (not cartoony, not Christmassy) | 20 |
+| Direction fit: a botanical-engraving invitation, olive line art on white, after the printed invitation; abundant but refined (not cartoony, not Christmassy) | 20 |
 | Botany: abundant, layered engraved plants, all native to the southeastern US | 20 |
 | Typography: script names, spaced capitals and italics; fancy yet legible, with a clear hierarchy | 15 |
 | Photos: flattering, few, well cropped and well treated | 15 |
-| Palette: sage ink on ivory, soft and harmonious | 10 |
+| Palette: olive ink on white, soft and harmonious | 10 |
 | Composition and polish: balance, spacing, detail, no glitches, nothing that looks machine-made | 10 |
 | Usability and accessibility: contrast, phone layout, tap targets, motion | 10 |
 
 ## Style
 
-- **A botanical-engraving invitation.** Fine sage line drawings on ivory paper, like a letterpress wedding invitation: flat line art (no gradients, glows or drop shadows), abundant and layered around every section, but refined rather than cartoony.
-- **Plants: southeastern US natives only, and lots of them.** For example: Southern magnolia, flowering dogwood, native azaleas (Piedmont, flame), Carolina jessamine, coral honeysuckle, oakleaf hydrangea, mountain laurel, redbud, passionflower (maypop), trillium, wild columbine, Christmas/cinnamon/maidenhair ferns, Spanish moss, dwarf palmetto. No tropicals (no monstera, no tropical palms).
+- **A botanical-engraving invitation.** Fine olive line drawings on white paper, like the printed invitation (a letterpress wedding invitation with a grapevine border): flat line art (no gradients, glows or drop shadows), abundant and layered around every section, but refined rather than cartoony.
+- **Plants: southeastern US natives only, and lots of them.** For example: muscadine grape, Southern magnolia, flowering dogwood, native azaleas (Piedmont, flame), Carolina jessamine, coral honeysuckle, oakleaf hydrangea, mountain laurel, redbud, passionflower (maypop), trillium, wild columbine, Christmas/cinnamon/maidenhair ferns, Spanish moss, dwarf palmetto. No tropicals (no monstera, no tropical palms).
 - **Plants grow the way they do.** Vines curve and weave and end in a curl; every flower and leaf grows on a stem that leads somewhere; no floating clumps.
 - **Light line work.** Keep shading sparse so drawings never look busy, especially on phones (drawings drop their shading when shown small).
 - **Mushrooms and bugs too, natives only.** Each where it would really be: mushrooms at the ground line, butterflies, bees and beetles on the plants. Keep it light: one butterfly or moth per page.
 - **Not Christmassy.** No red-and-green pairing, no pine green with red or gold-glitter accents, no string lights. Spring in a Southern garden, not the holidays.
-- **Fancy fonts.** A thin script for names and titles, spaced capitals for labels and dates, lowercase italics for small lines.
+- **Fancy fonts.** A thin script for names and titles (on the home page, as on the invitation, the names ride on an engraved ribbon in italic), spaced capitals for labels and dates, lowercase italics for small lines.
 - **Few words.** Keep copy short; no long narrative.
 - **No UGA landmarks.** The couple are Georgia Tech grads: show off downtown Athens, its shops and music, not the university.
 - **Plain labels, no flourish.** Name things directly (for example "Secret Registry"); no poetic taglines.

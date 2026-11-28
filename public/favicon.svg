@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <path d="M8,62 V30 A24,24 0 0 1 56,30 V62 Z" fill="#efede6" stroke="#4a5c51" stroke-width="2.4"/>
-  <path d="M12.5,58 V30 A19.5,19.5 0 0 1 51.5,30 V58" fill="none" stroke="#61746a" stroke-width="1.2"/>
-  <text x="32" y="52" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="26" fill="#4a5c51">&amp;</text>
+  <ellipse cx="32" cy="32" rx="25" ry="30" fill="#faf9f3" stroke="#5c6331" stroke-width="2.4"/>
+  <ellipse cx="32" cy="32" rx="20.5" ry="25.5" fill="none" stroke="#757e3c" stroke-width="1.2"/>
+  <text x="32" y="42" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="26" fill="#5c6331">&amp;</text>
 </svg>

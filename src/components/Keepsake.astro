@@ -1,0 +1,139 @@
+---
+// The photo's panel on the home page, after the reply card of Ally & Mark's
+// invitation: torn off along a perforated line, the photo sits in an oval
+// wreathed in jessamine, with muscadines scrolling out to each side on wider
+// screens (lib/invite-art.ts). Below it, the days left, between two rules.
+import Flora from './Flora.astro';
+import Photo from './Photo.astro';
+import Countdown from './Countdown.astro';
+import { keepsakeWindow } from '../lib/invite-art';
+import type { Photo as PhotoT } from '../lib/photos';
+
+interface Props {
+  photo: PhotoT;
+}
+const { photo } = Astro.props;
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+const windowStyle = (v: 'wide' | 'tall') => {
+  const o = keepsakeWindow(v);
+  return `--l:${pct(o.cx - o.rx, o.w)};--t:${pct(o.cy - o.ry, o.h)};--w:${pct(o.rx * 2, o.w)};--h:${pct(o.ry * 2, o.h)}`;
+};
+---
+
+<section class="keepsake" aria-label="Ally and Mark">
+  <div class="keepsake__perf" aria-hidden="true"></div>
+  <div class="keepsake__card">
+    <div class="keepsake__window keepsake__window--tall" style={windowStyle('tall')}>
+      <!-- the photo is cropped to fill the oval's height, so it needs about 1.35 times the card's
+           width (and the least it can have where this shape is hidden) -->
+      <Photo photo={photo} sizes="(min-width: 56rem) 1px, (min-width: 34rem) 46rem, 135vw" widths={[480, 800, 1200, 1600]} />
+    </div>
+    <div class="keepsake__window keepsake__window--wide" style={windowStyle('wide')}>
+      <!-- here about half the card's width -->
+      <Photo photo={photo} sizes="(min-width: 78rem) 41rem, (min-width: 56rem) 53vw, 1px" widths={[480, 800, 1200, 1600]} />
+    </div>
+    <div class="keepsake__art" aria-hidden="true">
+      <Flora name="keepsake-tall" fill class="keepsake__frame keepsake__frame--tall" />
+      <Flora name="keepsake-wide" fill class="keepsake__frame keepsake__frame--wide" />
+    </div>
+  </div>
+  <p class="keepsake__count"><Countdown /></p>
+</section>
+
+<style>
+  .keepsake {
+    padding: clamp(1.5rem, 4vw, 2.75rem) clamp(0.35rem, 1.5vw, 1.5rem) clamp(2.5rem, 6vw, 4rem);
+  }
+  /* the perforation the reply card tears off along */
+  .keepsake__perf {
+    height: 1px;
+    width: min(100%, 78rem);
+    margin: 0 auto clamp(1.5rem, 4vw, 2.75rem);
+    background: repeating-linear-gradient(90deg, var(--rule) 0 7px, transparent 7px 13px);
+  }
+  .keepsake__card {
+    position: relative;
+    width: min(100%, 34rem);
+    margin-inline: auto;
+    aspect-ratio: 700 / 800;
+  }
+  .keepsake__window {
+    position: absolute;
+    left: var(--l);
+    top: var(--t);
+    width: var(--w);
+    height: var(--h);
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--paper);
+  }
+  .keepsake__window :global(picture),
+  .keepsake__window :global(img) {
+    width: 100%;
+    height: 100%;
+  }
+  .keepsake__window :global(img) {
+    object-fit: cover;
+    object-position: var(--focus);
+    filter: var(--photo-tone);
+  }
+  .keepsake__window--wide {
+    display: none;
+  }
+  .keepsake__art {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .keepsake__art :global(.keepsake__frame--wide) {
+    display: none;
+  }
+
+  /* the days left, set like the reply card's "accept(s)" line */
+  .keepsake__count {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1em;
+    margin-top: clamp(1rem, 3vw, 1.6rem);
+    font-family: var(--font-caps);
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.35rem);
+    letter-spacing: 0.06em;
+    color: var(--soft);
+  }
+  .keepsake__count::before,
+  .keepsake__count::after {
+    content: '';
+    width: clamp(2.5rem, 8vw, 4.5rem);
+    border-top: 1px solid var(--rule);
+  }
+  .keepsake__count :global(strong) {
+    font-style: normal;
+    font-weight: 600;
+    font-size: 1.15em;
+    font-variant-numeric: lining-nums;
+    color: var(--heading);
+  }
+
+  @media (min-width: 56rem) {
+    .keepsake__card {
+      width: min(100%, 78rem);
+      aspect-ratio: 1400 / 600;
+    }
+    .keepsake__window--wide {
+      display: block;
+    }
+    .keepsake__window--tall {
+      display: none;
+    }
+    .keepsake__art :global(.keepsake__frame--wide) {
+      display: block;
+    }
+    .keepsake__art :global(.keepsake__frame--tall) {
+      display: none;
+    }
+  }
+</style>

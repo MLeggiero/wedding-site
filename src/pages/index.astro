@@ -1,15 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
-import HeroFrame from '../components/HeroFrame.astro';
+import InvitationFace from '../components/InvitationFace.astro';
+import Keepsake from '../components/Keepsake.astro';
 import PaperCard from '../components/PaperCard.astro';
 import Photo from '../components/Photo.astro';
-import Countdown from '../components/Countdown.astro';
 import FloralSection from '../components/FloralSection.astro';
 import SectionHeading from '../components/SectionHeading.astro';
-import Divider from '../components/Divider.astro';
 import { photo } from '../lib/photos';
 import { withBase } from '../lib/url';
-import { guestLinks, site } from '../config';
+import { guestLinks } from '../config';
 
 const cards = [
   { href: '/our-story/', kicker: 'Our story', title: 'The question', photo: photo('20') },
@@ -19,27 +18,8 @@ const cards = [
 ---
 
 <Base>
-  <FloralSection class="hero" label="Save the date">
-    <div class="container hero__grid">
-      <div class="hero__art">
-        <HeroFrame photo={photo('35')} butterfly={{ kind: 'tiger-swallowtail', at: [926, 908], size: 190, rot: -14, tilt: [30, -18] }} />
-      </div>
-
-      <div class="hero__text">
-        <p class="hero__eyebrow t-caps">Save the date</p>
-        <h1 class="hero__names t-script">
-          <span>Ally</span>
-          <span class="hero__amp">&amp;</span>
-          <span>Mark</span>
-        </h1>
-        <p class="hero__date t-caps">{site.dateKicker}</p>
-        <Divider class="hero__divider" />
-        <p class="hero__venue t-italic">{site.venue}<br />{site.city}</p>
-        <p class="hero__count"><Countdown /></p>
-        <p class="hero__note t-italic">formal invitation to follow</p>
-      </div>
-    </div>
-  </FloralSection>
+  <InvitationFace />
+  <Keepsake photo={photo('35')} />
 
   <FloralSection class="explore" label="Explore">
     <div class="container cards">
@@ -76,88 +56,6 @@ const cards = [
 </Base>
 
 <style>
-  /* ---------- hero: set like the face of an invitation ---------- */
-  .hero {
-    --room-pad: clamp(1.25rem, 3vw, 2.5rem) clamp(2.5rem, 6vw, 4rem);
-  }
-  .hero__grid {
-    display: grid;
-    gap: clamp(1.25rem, 3vw, 2.5rem);
-    align-items: center;
-  }
-  .hero__art {
-    width: min(100%, 38rem);
-    margin-inline: auto;
-    /* the frame's drawing ends above its box: pull the text up under it */
-    margin-bottom: -1.75rem;
-  }
-  .hero__text {
-    display: grid;
-    justify-items: center;
-    gap: 0.55rem;
-    text-align: center;
-  }
-  .hero__eyebrow {
-    font-size: clamp(0.92rem, 0.85rem + 0.3vw, 1.08rem);
-    letter-spacing: 0.42em;
-    margin-right: -0.42em; /* letter-spacing trails the last letter */
-  }
-  .hero__names {
-    display: grid;
-    justify-items: center;
-    padding: 0.1em 0.3em 0.05em;
-    font-size: clamp(5.6rem, 3.4rem + 8vw, 10rem);
-    line-height: 0.92;
-  }
-  .hero__amp {
-    font-size: 0.62em;
-    line-height: 0.9;
-  }
-  .hero__date {
-    margin-top: 0.6rem;
-    font-size: clamp(1rem, 0.88rem + 0.45vw, 1.24rem);
-    letter-spacing: 0.3em;
-    margin-right: -0.3em;
-  }
-  .hero__text :global(.hero__divider) {
-    width: min(15rem, 70%);
-    margin-block: 0.1rem;
-  }
-  .hero__venue {
-    font-size: clamp(1.2rem, 1.08rem + 0.45vw, 1.45rem);
-    line-height: 1.4;
-  }
-  .hero__count {
-    margin-top: 0.8rem;
-    padding: 0.4rem 1.3rem 0.45rem;
-    border-block: 1px solid var(--rule);
-    font-family: var(--font-caps);
-    font-weight: 600;
-    font-size: 0.95rem;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    font-variant-numeric: lining-nums;
-    color: var(--heading);
-  }
-  .hero__count :global(strong) {
-    font-weight: 600;
-    font-size: 1.35em;
-    letter-spacing: 0.08em;
-  }
-  .hero__note {
-    margin-top: 0.2rem;
-    font-size: 1.1rem;
-  }
-  @media (min-width: 64rem) {
-    .hero__grid {
-      grid-template-columns: 1.1fr 1fr;
-    }
-    .hero__art {
-      order: 2;
-      margin-bottom: 0;
-    }
-  }
-
   /* ---------- the three cards ---------- */
   .explore {
     --room-pad: clamp(3.5rem, 7vw, 5rem);
@@ -175,13 +73,14 @@ const cards = [
     padding: 1.4rem 1.4rem 1.3rem;
     text-align: center;
   }
+  /* each photo in an oval, like the medallion above */
   .card__photo {
-    width: 100%;
-    aspect-ratio: 0.86;
-    margin-bottom: 1.1rem;
+    width: 86%;
+    aspect-ratio: 0.8;
+    margin: 0.2rem auto 1.1rem;
     overflow: hidden;
     border: 1px solid var(--ink);
-    border-radius: 50% 50% 0 0 / 36% 36% 0 0;
+    border-radius: 50%;
     outline: 1px solid var(--rule);
     outline-offset: 4px;
   }

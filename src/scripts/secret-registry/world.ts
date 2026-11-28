@@ -1,6 +1,6 @@
-// The conservatory by day, drawn like the rest of the site: ivory paper for the
-// sky and the fog, a floor engraved in sage ink with a curved brick path,
-// sage-painted glazing, a potting bench, an armillary sphere, and the site's
+// The conservatory by day, drawn like the rest of the site: white paper for the
+// sky and the fog, a floor engraved in olive ink with a curved brick path,
+// olive-painted glazing, a potting bench, an armillary sphere, and the site's
 // own engraved plant drawings standing in the room like the flats of a little
 // theatre.
 import * as THREE from 'three';
@@ -13,9 +13,9 @@ export const LAYOUT = {
 };
 
 /** the site's paper and ink (src/styles/global.css) */
-export const PAPER = '#efede6';
-const IRON = new THREE.MeshStandardMaterial({ color: '#66786d', roughness: 0.6, metalness: 0.25 });
-const BRONZE = new THREE.MeshStandardMaterial({ color: '#7f988a', roughness: 0.42, metalness: 0.6 });
+export const PAPER = '#faf9f3';
+const IRON = new THREE.MeshStandardMaterial({ color: '#5e6340', roughness: 0.6, metalness: 0.25 });
+const BRONZE = new THREE.MeshStandardMaterial({ color: '#868b5c', roughness: 0.42, metalness: 0.6 });
 
 // ------------------------------------------------------------------ canvas textures
 
@@ -62,9 +62,9 @@ function floorTexture(size: { w: number; d: number; cz: number }) {
     let s = 7;
     return () => ((s = (s * 16807) % 2147483647) / 2147483647);
   })();
-  const ink = (a: number) => `rgba(97,116,106,${a.toFixed(3)})`;
+  const ink = (a: number) => `rgba(117,126,60,${a.toFixed(3)})`;
 
-  g.fillStyle = '#ebe8df';
+  g.fillStyle = '#f4f2e9';
   g.fillRect(0, 0, c.width, c.height);
   // gravel: fine stipple, a little denser in soft drifts
   for (let i = 0; i < 46000; i++) {
@@ -164,11 +164,11 @@ function floorTexture(size: { w: number; d: number; cz: number }) {
   return t;
 }
 
-/** The sky through the glass: ivory paper with the faintest sage at the top. */
+/** The sky through the glass: white paper with the faintest olive at the top. */
 function skyTexture() {
   const [c, g] = canvas(4, 512);
   const grad = g.createLinearGradient(0, 0, 0, 512);
-  grad.addColorStop(0, '#e2e7e1');
+  grad.addColorStop(0, '#eceedf');
   grad.addColorStop(0.6, PAPER);
   grad.addColorStop(1, PAPER);
   g.fillStyle = grad;
@@ -302,7 +302,7 @@ function backWall() {
   const cap = new THREE.Mesh(new THREE.BoxGeometry(W, 0.05, 0.32), new THREE.MeshStandardMaterial({ color: '#e4ddd0', roughness: 0.9 }));
   cap.position.set(0, 0.44, z);
   g.add(cap);
-  // glazing bars, painted sage: in the view they read like ruled lines
+  // glazing bars, painted olive: in the view they read like ruled lines
   const bay = 2.2;
   for (let x = -W / 2; x <= W / 2 + 1e-6; x += 0.55) {
     const major = Math.abs(((x + W / 2) / bay) % 1) < 1e-3 || Math.abs(((x + W / 2) / bay) % 1) > 1 - 1e-3;

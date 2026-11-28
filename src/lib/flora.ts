@@ -8,6 +8,7 @@ import {
   christmasFern, trillium, passionflower, passionLeaf, tendril, sprig, leaf,
 } from './engrave';
 import { jessamineVine, maypopVine, azaleaBranch, dogwoodSpray, trilliumStanding } from './stems';
+import { muscadineVine } from './muscadine';
 
 export interface Arrangement {
   /** the nominal box (0,0)–(w,h) that CSS sizes and anchors */
@@ -24,6 +25,8 @@ export interface Arrangement {
   sway?: Sway[];
   /** below this many screen pixels per drawing unit, the drawing leaves out its shading (default DETAIL) */
   detail?: number;
+  /** the drawing may be stretched to fill a box a little taller than itself (a frame round text) */
+  stretch?: boolean;
 }
 
 export interface Sway {
@@ -56,15 +59,31 @@ export const DETAIL = 0.5;
 const detailStyle = (w: number, ppu: number, markup: string) =>
   / class="(s|hi|lo)"/.test(markup) ? `<style>.lo{display:none}@media (max-width:${Math.round(w * ppu)}px){.s,.hi{display:none}.lo{display:inline}}</style>` : '';
 
-const doc = ([x, y, w, h]: readonly number[], markup: string, ppu = DETAIL) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}">${INK_STYLE}${detailStyle(w, ppu, markup)}${ink(markup)}</svg>`;
+/**
+ * Write path data more briefly, as the SVG grammar allows: no zero before a
+ * decimal point, no separator before a minus sign, and none before a decimal
+ * point when the number before it already has one ("M0.5,-1.5 0.25,0.75"
+ * becomes "M.5-1.5.25.75"). The drawing is unchanged; the files are smaller.
+ */
+export const compact = (markup: string) =>
+  markup.replace(
+    / d="([^"]*)"/g,
+    (_, d: string) =>
+      ` d="${d
+        .replace(/(^|[^\d.])0\.(?=\d)/g, '$1.')
+        .replace(/[ ,]+(?=-)/g, '')
+        .replace(/(\.\d+)[ ,]+(?=\.)/g, '$1')}"`,
+  );
+
+const doc = ([x, y, w, h]: readonly number[], markup: string, ppu = DETAIL, stretch = false) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}"${stretch ? ' preserveAspectRatio="none"' : ''}>${INK_STYLE}${detailStyle(w, ppu, markup)}${ink(compact(markup))}</svg>`;
 
 /** The whole arrangement as one still SVG document (swaying parts included, behind the rest). */
 export function svgDocument(a: Arrangement): string {
-  return doc(a.view ?? [0, 0, a.w, a.h], (a.sway ?? []).map((s) => s.markup).join('') + a.markup, a.detail);
+  return doc(a.view ?? [0, 0, a.w, a.h], (a.sway ?? []).map((s) => s.markup).join('') + a.markup, a.detail, a.stretch);
 }
 /** Just the still part of an arrangement. */
-export const baseDocument = (a: Arrangement) => doc(a.view ?? [0, 0, a.w, a.h], a.markup, a.detail);
+export const baseDocument = (a: Arrangement) => doc(a.view ?? [0, 0, a.w, a.h], a.markup, a.detail, a.stretch);
 /** One swaying part, in its own square view around its pivot. */
 export const swayDocument = (s: Sway, a?: Arrangement) => doc(swayView(s), s.markup, a?.detail);
 
@@ -73,9 +92,9 @@ export const PEN = 1.15;
 
 /**
  * Top-left corner of a section: a magnolia in bloom with its leaves, a dogwood
- * twig in flower reaching out from behind it, a jessamine vine trailing along
- * the top edge, and a fern hanging down the left. Origin = the section's
- * top-left corner.
+ * twig in flower reaching out from behind it, a muscadine hung with grapes and
+ * a jessamine vine trailing along the top edge (as on the invitation), and a
+ * fern hanging down the left. Origin = the section's top-left corner.
  */
 export function corner(): Arrangement {
   const p = PEN;
@@ -86,6 +105,8 @@ export function corner(): Arrangement {
     ...[118, 142, 166, 192].map((a, i) => sway(magnoliaLeaf(150 + i * 8, p, 25 + i, i % 2 ? 1 : -1), 58, 58, a, 204, 1.8)),
   ];
   const parts = [
+    // a muscadine runs along the top edge from behind the magnolia, its grapes hanging
+    muscadineVine([[40, 26], [140, 20], [236, 36], [330, 26], [404, 44]], p, 26, { leaf: 70, node: 56, wood: 3.4, cluster: 56, grapes: [1, 4], first: -1, curl: 1, amp: 6, wave: 160 }),
     // the jessamine trails off along the top edge, weaving, and curls over at its tip
     jessamineVine([[86, 40], [190, 62], [300, 46], [410, 70], [486, 98]], p, 24, { flowers: [3, 6], out: 1, curl: 1, leaf: 46, amp: 9 }),
     // the dogwood twig grows out from behind the magnolia, with a blossom at its tip
@@ -102,8 +123,9 @@ export function corner(): Arrangement {
 /**
  * Bottom-left corner of a section: a bed of native plants rising from the
  * bottom edge, each from its own roots: ferns, a native azalea branch, a
- * Sweet Betsy trillium and a maypop vine climbing toward the light.
- * Origin = the section's bottom-left corner.
+ * young muscadine with a bunch of grapes, a Sweet Betsy trillium and a
+ * maypop vine climbing toward the light. Origin = the section's bottom-left
+ * corner.
  */
 export function cornerLow(): Arrangement {
   const p = PEN;
@@ -111,6 +133,8 @@ export function cornerLow(): Arrangement {
   // behind, swaying: a clump of two ferns at the edge
   const sways = [sway(christmasFern(340, p, 41, 0.22), 46, H, 8, 350, 1.4), sway(christmasFern(250, p, 42, -0.2), 14, H, -8, 260, 1.8)];
   const parts = [
+    // a young muscadine comes up behind the azalea and leans out over the bed
+    muscadineVine([[124, H + 4], [136, H - 100], [120, H - 200], [148, H - 290], [196, H - 336]], p, 48, { leaf: 66, node: 54, wood: 2.8, cluster: 50, grapes: [2], first: 1, curl: 1, amp: 6, wave: 140 }),
     ...[30, 64].map((a, i) => place(dogwoodLeaf(100, p, 47 + i, i ? 1 : -1), 40, H - 10, a)),
     azaleaBranch([[84, H], [92, H - 76], [106, H - 146]], 78, p, 46),
     place(trilliumStanding(150, p, 49), 192, H),

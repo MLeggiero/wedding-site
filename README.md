@@ -99,16 +99,20 @@ run `npm run photos -- /path/to/originals` (originals are never committed).
 
 ## Look
 
-Sage line engravings on ivory paper, like a letterpress invitation. Colours and type live in
-`src/styles/global.css`: sage ink `#61746a` on paper `#efede6`, Corinthia for the script,
-Cormorant Garamond for spaced capitals and italics, and EB Garamond for reading text.
+Olive line engravings on white paper, after the printed invitation: the home page is set as its
+face (a grapevine frame, the names on a ribbon, the date between rules) with the photo in an oval
+wreath below, like the reply card. Colours and type live in `src/styles/global.css`: olive ink
+`#757e3c` on paper `#faf9f3`, Corinthia for the script, Cormorant Garamond for spaced capitals,
+italics and the names on the ribbon, and EB Garamond for reading text.
 
 ## Plant art
 
 The native plants are engraved in code: drawing tools and species (magnolia, dogwood, azalea,
 Christmas fern, jessamine, maypop, trillium) in `src/lib/engrave.ts`; stems that carry them
-(curving vines, twigs, each leaf and flower set where it grows) in `src/lib/stems.ts`;
-arrangements in `src/lib/flora.ts` and `src/lib/hero-art.ts`, written to cached files under
+(curving vines, twigs, each leaf and flower set where it grows) in `src/lib/stems.ts`; the
+muscadine grape in `src/lib/muscadine.ts`; the invitation's ribbon and oval wreath in
+`src/lib/ornament.ts`; arrangements in `src/lib/flora.ts`, `src/lib/hero-art.ts` and
+`src/lib/invite-art.ts` (the home page's frame and photo panel), written to cached files under
 `/flora/*.svg` at build time (`src/lib/art.ts`). Each file leaves out its shading when it is
 shown small (a media query inside the SVG measures the image), so the drawings stay light on
 phones.

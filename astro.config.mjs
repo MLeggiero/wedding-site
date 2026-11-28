@@ -1,10 +1,9 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-// GitHub Pages project site: https://mleggiero.github.io/wedding-site/
+// GitHub Pages with custom domain: https://markandally.us/
 export default defineConfig({
-  site: 'https://mleggiero.github.io',
-  base: '/wedding-site',
+  site: 'https://markandally.us',
   trailingSlash: 'always',
   build: { format: 'directory' },
   devToolbar: { enabled: false },

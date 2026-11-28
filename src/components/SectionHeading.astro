@@ -12,16 +12,18 @@ interface Props {
   /** 'page' for the top of a page, 'section' for a smaller heading further down */
   size?: 'page' | 'section';
   class?: string;
+  /** ids for the title and lead, so a page's script can change them (the RSVP page shows the party's name) */
+  ids?: { title?: string; lead?: string };
 }
-const { eyebrow, title, lead, level = 1, size = 'page', class: cls } = Astro.props;
+const { eyebrow, title, lead, level = 1, size = 'page', class: cls, ids = {} } = Astro.props;
 const Title = level === 1 ? 'h1' : 'h2';
 ---
 
 <header class:list={['sh', `sh--${size}`, cls]}>
   {eyebrow && <p class="sh__eyebrow t-italic">{eyebrow}</p>}
-  <Title class="sh__title t-script">{title}</Title>
+  <Title class="sh__title t-script" id={ids.title}>{title}</Title>
   <Divider class="sh__divider" />
-  {lead && <p class="sh__lead">{lead}</p>}
+  {(lead || ids.lead) && <p class="sh__lead" id={ids.lead}>{lead}</p>}
 </header>
 
 <style>

@@ -8,6 +8,7 @@
 > **Robot room built (2026-11-10):** the robot room is live behind a duck on the Registry page (your request: that's the only way in). The robots are their makers' official 3D models, simplified and moving on their real joints, with a steerable Microduck. The live MuJoCo duck remains a follow-up; see §10.6.
 > **Redesigned as an engraved invitation (2026-11-10, from your feedback):** the dark, gilded look read as too Christmassy and cartoony, so the whole site is now fine sage line engravings on ivory paper, like a letterpress invitation (§3). The robot room is now the plainly named **Secret Registry**, in a daylit conservatory drawn the same way; the leader arm is gone and the reBot Arm lists just its two kits. The duck that leads there now waddles along the foot of the Registry page.
 > **Matched to the printed invitation (2026-11-28, from your request):** the site now follows the invitation design you shared (a grapevine border, the names on a ribbon, a reply card with an oval): olive ink on white paper instead of sage on ivory, and the home page is set as the face of the invitation, with a dense engraved frame, the names on a ribbon and the date between fine rules, then the photo in an oval wreath like the reply card. Muscadine, the South's own grape, takes the place of the invitation's grapevines, here and in the corners of every page (§3).
+> **Moved to markandally.us and the RSVP built (2026-11-28, from your request):** the site now lives at **markandally.us** (the old github.io address forwards there). Every invitation gets its own code, QR code and link, which open that party's own RSVP page: an email first (which sends them the schedule), then who's coming, the rehearsal dinner for parties invited to it, dietary needs, a spot in one of your Airbnbs, and a note. The guest list and every answer live in the Google Sheet, which the Apps Script reads and writes; printable reply cards come from the same list (§6, §7). The courtesy password is retired: the code does its job.
 > A **GitHub Pages** site published straight from this repo. Security isn't a goal (it's a wedding website). Everything lives here except RSVP answers and the guest list, which stay in a Google Sheet.
 
 ---
@@ -20,12 +21,12 @@
 | Photos | **Four in all:** #35 (home page, in the oval wreath; deep-pink blossoms) and #20 (the ring), plus two of the garden's own: the conservatory (Travel) and a redbud in bloom (Registry) |
 | Guest features | **Share a photo** (to a private Google Drive folder) and **Request a song** (logged to a Google Sheet; the Spotify playlist is shown on the page). Both go through one Apps Script web app (`apps-script/`). |
 | Names | **Ally & Mark**, with an **A & M** monogram |
-| Address | `https://mleggiero.github.io/wedding-site/`, shared as a link and a QR code |
+| Address | **`https://markandally.us/`** (the old `mleggiero.github.io/wedding-site/` forwards there, so printed save-the-dates still work) |
 | Hosting | **GitHub Pages**, published from this repo by GitHub's standard Pages workflow on every push |
 | Framework | Astro (static output) with two small React islands |
-| Privacy | Simple, not secure. **Public:** home, story, photos, travel and field guide, FAQ, registry. **Behind a courtesy password prompt:** schedule, garden map and parking, hotel-block details, RSVP |
-| Password mechanism | A browser-side prompt, not encryption. The invitation QR unlocks it automatically, and one setting turns it off. |
-| RSVP | Custom form → Google Apps Script → Google Sheet |
+| Privacy | Simple, not secure. **Public:** home, story, photos, travel and field guide, FAQ, registry. **Behind each party's code:** their RSVP page, with the schedule, parking and the Airbnbs |
+| Codes | Six letters and numbers per invitation, made by the Sheet as you add a row; printed on a reply card with a QR code and the party's own link (`markandally.us/rsvp/CODE`) |
+| RSVP | The party's own page → Google Apps Script → Google Sheet. Email first (it sends the schedule), then the reply. Deadline: **March 27, 2027** |
 | Items and cash funds | **Zola** is the system of record: items from any store, plus cash funds with the 2.5% fee absorbed by us. The site shows a themed gallery that links out to Zola. |
 | Charities | Every.org donate pop-up on our own page, for **Kiwimbi International** and **Chattahoochee Riverkeeper** |
 | Extra feature | Athens field guide and illustrated garden map |
@@ -142,7 +143,7 @@ Warm and brief. **Few words:** a line, not a paragraph, and plain labels. For ex
 ## 4. Site map
 
 ```
-/wedding-site/
+markandally.us
 ├── /                   Home ...................................... public
 ├── /our-story/         The proposal + blossom gallery ............ public
 ├── /travel/            Getting here · stay · field guide + map ... public
@@ -150,15 +151,14 @@ Warm and brief. **Few words:** a line, not a paragraph, and plain labels. For ex
 ├── /faq/               Questions ................................. public
 ├── /share-a-photo/     A photo of us, or of you with us .......... public
 ├── /songs/             Request a song · our playlist ............. public
-├── /details/           The Day (schedule) ........................ 🔒 password
-│   ├── /details/map/   Garden map · parking · accessible route ... 🔒
-│   ├── /details/stay/  Hotel-block codes · shuttle ............... 🔒
-│   └── /details/rsvp/  RSVP ...................................... 🔒
+├── /rsvp/              Details & RSVP: a party's own page ........ their code
+│   └── /rsvp/cards/    Reply cards to print ...................... unlisted · cards key
+├── /details/           Forwards to /rsvp/
 ├── /secret-registry/   Secret Registry (robots) .................. unlisted · noindex
 └── 404                 "You've wandered off the path"
 ```
 
-Navigation: **Home · Our Story · Travel · Registry · FAQ · 🔒 Details & RSVP**. The two guest pages are linked from the footer and the home page's "Join in" band.
+Navigation: **Home · Our Story · Travel · Registry · FAQ · Details & RSVP**. The two guest pages are linked from the footer and the home page's "Join in" band.
 
 On phones the menu opens as a full-screen engraved card.
 
@@ -200,7 +200,7 @@ Short by design: the ring photo (#20) in an engraved arch, one line, and links o
 - **Getting here:**
   - Most guests will fly into ATL, about 1.5 hours away by car.
   - Parking at the garden is free.
-- **Where to stay:** hotel cards are public; block codes and booking links sit behind the password.
+- **Where to stay:** hotel cards are public. Your three Airbnbs for friends and family are offered on each party's RSVP page (§7).
 - **Getting around:** rideshare notes and late-night pickup tips.
 - **Weather:** late April usually brings highs in the 70s °F and cool evenings, so "bring a layer". Verify closer to the date.
 - **Field guide and illustrated map:** see §8.
@@ -224,13 +224,9 @@ See §9.
 
 Anything venue-specific goes under `/details/`.
 
-### Details (🔒)
+### Details & RSVP (a party's own page)
 
-- **The Day:** a timeline built from `PlantTag`s.
-- **Garden map:** parking and the accessible route.
-- **Stay:** hotel blocks and shuttle.
-- **Day-of contact.**
-- **RSVP call to action.**
+See §7. Without a code it asks for the one on the invitation's reply card.
 
 ### 404
 
@@ -238,65 +234,56 @@ A playful photo (ColorGraded-07) and the line "You've wandered off the path." wi
 
 ---
 
-## 6. The details password (a courtesy, not security)
+## 6. Codes, links and reply cards
 
-It's a wedding website, so the goal is convenience, not secrecy. Everything, the details included, lives in this public repo.
+The courtesy password is retired (Nov 28): each invitation's own code opens its page, which is simpler for guests and keeps the guest list out of the public repo.
 
-- **How it works.** The Details and RSVP pages open with a friendly glasshouse-door prompt: "The password is on your invitation."
-  - The check happens in the browser and simply reveals the page.
-  - It keeps casual visitors out of the schedule. Anyone who views the page source can still read it, and that's fine.
-- **Typed once.** After the first correct entry, the browser remembers it.
-- **The QR unlocks it.** The invitation QR points to `…/details/?key=<password>`, which unlocks and remembers in one step. The password is also printed for anyone typing the address.
-- **One setting.** `detailsPassword` lives in `src/config.ts`. Set it to an empty string and the prompt disappears.
-- **Kept out of Google.** A `noindex` tag on every page keeps the site out of search results. It's one line.
-- **The one thing not in the repo: your guest list.** It stays in the Google Sheet, and the RSVP lookup returns only the household that was searched for. This isn't about security; it just avoids publishing everyone's names, at no extra cost.
-
-**Behind the prompt:** schedule, garden map, hotel-block codes, RSVP. **Public:** everything else.
-
----
+- **The code.** Six letters and numbers, made by the Sheet the moment a main guest is typed on the *Invitations* tab. No vowels (so a code never spells a word) and nothing easy to misread (0/O, 1/I/L, 2/Z, 5/S, 8/B). A code never changes once made, so fixing a name or sorting the tab never breaks a printed card. That's why codes are random rather than worked out from the row.
+- **The link.** `markandally.us/rsvp/CODE`, printed on the card. GitHub Pages serves the 404 page for it, and a line of script there forwards to `/rsvp/?k=CODE` (capitals, dashes and a missing slash are all fine). The QR code carries `/rsvp/?k=CODE` itself, so a scan never needs that step. Typing the code at `markandally.us/rsvp` works too.
+- **Remembered.** The page keeps the code on that device, so the menu's Details & RSVP opens their page next time; "Not you?" forgets it. The emails carry the link too.
+- **The reply cards** (`/rsvp/cards/`, unlisted): with the cards key from the Sheet's *Settings* tab, one card per invitation, after the invitation's reply card: *kindly reply by March 27*, the main guest's name in script, the size of the party, the QR code in the engraved oval wreath (jessamine and dogwood, as round the home page's photo), and the link with the code. A2 size (4¼ × 5½ in), four to a letter sheet with faint cut guides, the ruled border a quarter inch in so home printers reach it. Each code also downloads alone (SVG or PNG), and every link as a spreadsheet for a mail merge. Every code is checked to scan, at print resolution and small (`?demo` shows made-up guests).
+- **Guessing.** Wrong codes are counted, and after 30 a minute the page asks people to wait; the card list needs the key. It's a wedding website: that's enough.
+- **Kept out of Google.** A `noindex` tag on every page keeps the site out of search results.
 
 ## 7. RSVP
 
 ### Guest flow
 
-Mobile-first, about a minute:
+Mobile-first, about a minute. Their page (`/rsvp/`), set like an invitation suite: the schedule as the details card, beside the reply card on wide screens.
 
-1. **Find your invitation.** Type your name. The match is fuzzy and tolerates nicknames.
-2. **Your party.** Mark each invited person as attending or not. Name your plus-one if one is allowed; add children if they're invited.
-3. **Dietary needs.** Dinner is a buffet, so we only ask per person for vegetarian, vegan or allergies. These feed the caterer's special-meal count.
-4. **Extras.** A song request, a note to the couple, and an email for the confirmation.
-5. **Done.** A pressed-flower confirmation screen and an email receipt. Guests can look themselves up again to edit until the deadline.
+1. **Their name in script**, with the size of the party and *kindly reply by March 27*.
+2. **Email first.** Saved to the Sheet the moment they press Save, and the Sheet emails them the schedule (with parking and their link). Nothing else opens until it's saved; they can change it any time. These emails are for reminders later.
+3. **The schedule**, from the Sheet's *Schedule* tab: 5:30 PM ceremony (with the address and a map link), 6:00 PM cocktail hour, 7:00 PM reception, 10:30 PM send-off, then parking and (once filled in) the dress code. Rehearsal-dinner guests also see Friday's dinner.
+4. **The wedding:** a box to tick by each name on the invitation (the main guest first). An invitation for more people than it names has open places, where they type their guest's name (a plus-one).
+5. **The rehearsal dinner**, only for parties invited to it: the same names, with a **Same as the wedding** button.
+6. **Dietary needs:** one box per person coming, for both dinners.
+7. **A place to stay** (optional): your three Airbnbs (one booked for two nights, two for one), each with its nights, how many it sleeps and its listing; a first and second choice; who needs a bed; and who has a car to drive to the garden. You assign the beds and arrange moving the bookings to them later.
+8. **Anything else?** A note, for misspelled names or anything else.
+9. **Send.** A thank-you with what they sent, and an email of it. They can change it until March 27 (then replies close, with your contact email to write to).
 
-### Data
+### Data: the Sheet
 
-A new Google Sheet, **"Wedding RSVPs"**, owned by one of you and shared with the other:
+The Sheet that already held guest photos and songs (*Wedding site: guest photos and songs*) gained seven tabs, so one script serves the whole site:
 
-| Tab | Columns |
+| Tab | Holds |
 |---|---|
-| `Households` | household_id, invitation name, email, plus-one allowed, children allowed, notes |
-| `Guests` | guest_id, household_id, first, last, type (adult / plus-one / child) |
-| `Responses` | Append-only log: timestamp, guest_id, attending, dietary, plus-one name, song, note |
-| `Summary` | Live counts: yes / no / pending, vegetarian / vegan / allergies, children. Ready to send to the caterer. |
-| `RobotClaims` | Robot-room claims: item id, time, optional name and email (§10.5) |
-| `Thank-yous` | Merged gift log (§9, §10) |
-
-Households and Guests are imported once from the existing guest list after it's final.
+| `Invitations` | **You fill in:** Main guest, Others in the party (commas), Invited (party size), Rehearsal dinner (tick), Notes. **The site fills in:** Code, Link, Status, Email, Email saved, Replied, Coming, Coming to rehearsal, Airbnb, Comments. A sample row (`SAMPLE`) to try the site with. |
+| `Replies` | One row per guest: wedding and rehearsal yes/no, dietary needs, Airbnb bed, first and second choice, has a car. Rewritten for a party when it replies again. |
+| `Summary` | Live counts: invitations, guests, emails, replies, coming to each dinner, beds by Airbnb; the dietary list for the caterer; who asked for a bed. |
+| `Airbnbs` | Name, nights, sleeps, listing, about (shown on the page) |
+| `Schedule` | Day, time, event, where, and who it's for (everyone or rehearsal-dinner guests) |
+| `Settings` | RSVP by (March 27, 2027), parking, dress code, the email for questions, the sender's name, the cards key |
+| `Log` | Every email saved and every reply, in full |
 
 ### Backend
 
-A Google Apps Script web app attached to that Sheet. It's free and needs no server. The source lives in `apps-script/`; deploy it with `clasp` or paste it into the Apps Script editor.
+The Apps Script bound to that Sheet (`apps-script/Code.gs`, setup in `apps-script/README.md`):
 
-- **Endpoints:**
-  - `doGet`: looks up a name and returns that household.
-  - `doPost`: saves the answers, with a lock so simultaneous RSVPs don't collide, then sends a confirmation email.
-- **Spam:** a hidden honeypot field keeps bots out.
-- **Deadline:** a Script Property you can change anytime.
-- **Endpoint URL:** lives in `src/config.ts`. It's fine for it to be public.
-- **Talking to GitHub Pages:** requests go out as `text/plain`, so Apps Script accepts them without CORS trouble.
-- **Email sender:** confirmation emails come from whichever of you deploys the script.
-- **Fallback:** a "Having trouble? Email us" link is always visible.
-
----
+- **Reads:** `?rsvp=CODE` (one party, its earlier reply, the schedule, notes and Airbnbs), `?cards=KEY` (every invitation, for the cards).
+- **Writes:** `rsvp-email` (saves the email, sends the schedule) and `rsvp` (the reply: refused without an email or after the deadline; named guests keep the names in the Sheet), with a lock so simultaneous replies don't collide, and a honeypot against bots.
+- **Emails** come from your Gmail as "Ally & Mark", set like the invitation (the names on the ribbon over two sprays, the dogwood divider, ruled rows), with the site's fonts in Apple Mail and Georgia elsewhere: the schedule, the reply, and from the Sheet's **Wedding** menu, RSVP reminders and the schedule for everyone coming (each skips anyone sent it in the last three days and stays within Gmail's daily allowance).
+- **Codes** are made by an `onEdit` trigger as rows are typed, or from the menu.
+- **Tested** with `scripts/rsvp-mock.mjs`, which runs the same `Code.gs` against made-up guests in memory (`npm run rsvp:mock`).
 
 ## 8. Athens field guide and garden map
 
@@ -313,7 +300,7 @@ A Google Apps Script web app attached to that Sheet. It's free and needs no serv
   - No map API and no API keys.
   - Fast and private.
   - "Open in Maps" handles navigation.
-- **Garden map (🔒).** Our own stylized schematic, drawn from scratch rather than copied from the garden's map, and verified with the venue coordinator. It shows:
+- **Garden map (on the RSVP page, later).** Our own stylized schematic, drawn from scratch rather than copied from the garden's map, and verified with the venue coordinator. It shows:
   - parking → entry plaza and elevator → the Conservatory
   - the ceremony and cocktail-hour spots
   - the accessible route
@@ -580,15 +567,15 @@ checked: 2026-11-10
 - **3D:** three.js, React Three Fiber, drei, `urdf-loader` and `@gltf-transform/cli` for the asset pipeline. `@mujoco/mujoco` (WASM) and `onnxruntime-web` load only for the live duck (§10).
 - **QA:**
   - `astro check`
-  - Playwright smoke tests: every page renders; unlock works with a test password; the RSVP happy path runs against a mocked endpoint.
+  - Playwright smoke tests: every page renders; the RSVP runs end to end against `scripts/rsvp-mock.mjs` (the real `Code.gs` on made-up guests).
   - Lighthouse CI budgets
   - lychee link checks
 
 ```
 wedding-site/
-├── astro.config.mjs        site: https://mleggiero.github.io · base: /wedding-site
+├── astro.config.mjs        site: https://markandally.us (no base path)
 ├── src/
-│   ├── config.ts           names, date, details password, contact email (later: RSVP URL, Zola, Venmo/PayPal)
+│   ├── config.ts           names, date, contact email, the Apps Script URL (later: Zola, Venmo/PayPal)
 │   ├── content.config.ts   schemas for the YAML content
 │   ├── assets/photos/      web-ready masters (committed)
 │   ├── components/         ArchFrame, Foliage, BotanicalSprite, Monogram, IronworkDivider, PlantTag,
@@ -600,20 +587,18 @@ wedding-site/
 │   └── styles/             global.css
 ├── public/                 favicon, apple-touch-icon, og.jpg (later: models/ for robot GLBs)
 ├── print/                  save-the-date QR (SVG, PNG, PDF)
-├── apps-script/            (later) RSVP + robot-claim backend
-├── scripts/                prepare-photos, make-qr (later: build-robots)
+├── apps-script/            the Apps Script: RSVP, codes, emails, photos, songs, robot claims
+├── scripts/                prepare-photos, make-qr, robot-models, rsvp-mock (Code.gs against made-up guests)
 ├── tests/                  (later) Playwright
 └── .github/workflows/      deploy.yml (push + nightly); later links.yml (weekly)
 ```
 
 ## 13. Deploy (GitHub Pages)
 
-- **One-time setup:** in the repo, go to Settings → Pages → Source and choose **GitHub Actions**.
-- **Workflow:** Astro's official GitHub Pages workflow, one small YAML file.
-  - Every push to `main` rebuilds and publishes the site in about two minutes. That includes edits made in GitHub's web editor.
-  - A nightly run refreshes the Every.org totals.
-- **No secrets to manage.** The Apps Script URL, the Zola link and the Every.org public key all live in `src/config.ts`.
-- **URL stability.** Printed QR codes are permanent, so never rename this repo or the GitHub account. If you add a custom domain later, GitHub redirects the `github.io` address automatically.
+- **Source:** Settings → Pages → Source: **GitHub Actions**, with the custom domain **markandally.us** set there (GitHub redirects the old github.io address to it, paths and all).
+- **Workflow:** Astro's official GitHub Pages workflow, one small YAML file. It publishes from the repo's **default branch** (`main`): every push there rebuilds and publishes the site in about two minutes, including edits made in GitHub's web editor, and a nightly run refreshes the countdown. Other branches only build, as a check.
+- **No secrets to manage.** The Apps Script URL lives in `src/config.ts`; the guest list and the cards key live in the Sheet.
+- **URL stability.** Printed QR codes are permanent, so keep the domain, the repo's name and the GitHub account.
 
 ## 14. Accessibility, performance, sharing
 
@@ -659,7 +644,7 @@ Today is Nov 10, 2026, and the wedding is 165 days away.
 - [x] Registry teaser, with the two charities linked
 - [x] Photo pipeline and the first 31 photos
 - [x] `noindex`, Open Graph, favicon/monogram, 404
-- [x] GitHub Pages deploy workflow, and the details password prompt (on a placeholder `/details/`)
+- [x] GitHub Pages deploy workflow, and the details password prompt (on a placeholder `/details/`; retired Nov 28 for each party's own code)
 - [x] Print-ready QR files (`print/`)
 - [x] Direction revised: cozy maximalist conservatory, native plants, four photos, short copy (home hero graded 92/100)
 - [x] Guest pages: Share a photo and Request a song (graded 92 desktop, 91 phone), plus the home "Join in" band (91)
@@ -673,6 +658,11 @@ Today is Nov 10, 2026, and the wedding is 165 days away.
 - [x] Native mushrooms and insects among the plants, one resting butterfly or moth per page (graded 93; 91 on style and coherence alone)
 - [x] Plants regrown on stems (curving vines, connected sprays), and drawings that drop their shading when shown small (graded 92)
 - [x] A flurry of engraved butterflies when you arrive from another page; Travel shows off downtown Athens (shops, a downtown photo) with no UGA landmarks
+- [x] Moved to markandally.us
+- [x] RSVP: each party's own page by code, email first with the schedule emailed, rehearsal dinner, dietary needs, Airbnb requests with beds and cars, notes; the Sheet's RSVP tabs; reply cards with QR codes; reminder emails (page graded 91, emails 91, reply cards 93)
+- [ ] **You:** update the Apps Script (`apps-script/README.md`, four steps) and try `markandally.us/rsvp/SAMPLE`
+- [ ] **You:** make `main` the default branch (Settings → General), so it's what publishes
+- [ ] **You:** fill in the Airbnbs, the rehearsal dinner's time and place, and the email for questions (the Sheet)
 - [ ] Later: the live MuJoCo Microduck (§10.6)
 
 ## 16. What we need from you two
@@ -689,7 +679,11 @@ Today is Nov 10, 2026, and the wedding is 165 days away.
   - a sentence about why you love each robot
   - any parts you already own (to leave off the list)
   - your Venmo and PayPal.me handles for chip-ins
-- **The details password:** any easy word, e.g. *greenhouse*. Or no password at all.
+- **For the RSVP (all in the Sheet):**
+  - the guest list on *Invitations* (it takes the same shape as your Guest List's *Invite Info* tab: one row per invitation)
+  - the three Airbnbs on *Airbnbs*: names, which nights, how many each sleeps, the listing links
+  - the rehearsal dinner's time and place on *Schedule*
+  - an email for guests' questions, and the dress code if you'd like it shown, on *Settings*
 - **A contact email** for guest questions.
 - **Guest uploads and songs:**
   - run the six-step Apps Script setup in `apps-script/README.md` (a private Drive folder plus a Sheet)
@@ -699,7 +693,8 @@ Today is Nov 10, 2026, and the wedding is 165 days away.
 
 - Venue logistics for the garden map and accessible route: confirm with the coordinator.
 - Shuttle or no shuttle between downtown hotels and the garden.
-- RSVP deadline vs. the caterer's final-count date.
+- RSVP deadline: March 27, 2027 (check it against the caterer's final-count date).
+- Where the cocktail hour and reception are within the garden, for the *Schedule* tab.
 - Whether Every.org's amount-raised endpoint can be called from the browser. Build-time fetching works either way.
 - **Microduck timing:** current pre-orders ship after April 2027, so the gift arrives after the wedding. Mention that on the card.
 - **Venmo/PayPal link formats:** test on iOS, Android and desktop before launch.

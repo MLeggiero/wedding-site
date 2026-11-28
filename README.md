@@ -2,16 +2,18 @@
 
 Saturday, April 24, 2027 · State Botanical Garden of Georgia, Athens
 
-**Live at https://mleggiero.github.io/wedding-site/**
+**Live at https://markandally.us/** (the old address, mleggiero.github.io/wedding-site/, forwards there)
 Plan & design system: [`docs/PLAN.md`](docs/PLAN.md). House rules for design (style, native plants,
 photos, and the grading rubric): [`CLAUDE.md`](CLAUDE.md).
 
-## Go live (one time)
+## Publishing
 
-1. In this repo on GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-2. Open the **Actions** tab → **Deploy to GitHub Pages** → **Run workflow** (or push any commit).
-3. About two minutes later the site is at the address above. Every push to the default
-   branch republishes it; a nightly run keeps the countdown fresh.
+GitHub Pages publishes the site from this repo's **default branch**, which should be `main`
+(set under **Settings → General → Default branch**). Every push to it republishes the site in
+about two minutes, and a nightly run keeps the countdown fresh. Pushes to other branches only
+build, as a check. The custom domain, markandally.us, is set under **Settings → Pages**.
+If a deploy ever says the branch isn't allowed, add it under **Settings → Environments →
+github-pages → Deployment branches**.
 
 ## Edit the site
 
@@ -19,8 +21,9 @@ Everything is plain text: edit on GitHub's web editor and commit, and the site r
 
 | What | Where |
 |---|---|
-| Names, date, venue, details password, contact email, photo credit | `src/config.ts` |
-| Guest uploads & song requests endpoint, Spotify playlist link | `src/config.ts` (`guestEndpoint`, `spotifyPlaylistUrl`) |
+| Names, date, venue, contact email, photo credit | `src/config.ts` |
+| The guest list, RSVP codes, the schedule, the RSVP date, parking notes, the Airbnbs | The RSVP Sheet (see [RSVP](#rsvp)) |
+| RSVP, guest uploads & song requests endpoint, Spotify playlist link | `src/config.ts` (`guestEndpoint`, `spotifyPlaylistUrl`) |
 | Our Story text | `src/content/chapters.yaml` |
 | The Secret Registry's robots, kits, parts and prices | `src/content/robots/*.yaml` |
 | Secret Registry chip-in handles (Venmo, PayPal) | `src/config.ts` (`venmoHandle`, `paypalHandle`) |
@@ -32,8 +35,35 @@ Everything is plain text: edit on GitHub's web editor and commit, and the site r
 List files show entries in id order, so keep the two-digit prefixes (`01-…`, `02-…`).
 `[links](/travel/)`, `*italics*` and `**bold**` work in YAML text.
 
-**Details password:** `detailsPassword` in `src/config.ts` (currently `greenhouse`; change it
-before invitations go out). It's a courtesy prompt, not security; set it to `''` to remove it.
+## RSVP
+
+Each invitation gets its own code, and the code opens that party's own page:
+**markandally.us/rsvp/CODE**, or scan the QR code on their reply card, or type the code at
+markandally.us/rsvp. The page greets the main guest with the size of their party, asks for an
+email first (which emails them the schedule), then shows the schedule and takes the reply: who's
+coming, the rehearsal dinner for parties invited to it, dietary needs, a spot in one of the
+Airbnbs (with who needs a bed and who has a car) and a note for spelling fixes. Guests can change
+their reply until the RSVP date. "Details & RSVP" in the menu goes there; the old `/details/`
+address forwards to it.
+
+Everything about the guests lives in the Google Sheet **Wedding site: guest photos and songs**,
+never in this repo:
+
+- **Invitations:** you type one row per invitation (main guest, the others, how many are
+  invited, whether they're asked to the rehearsal dinner); the code appears by itself, and the
+  site fills in emails, replies and counts.
+- **Replies** (one row per guest), **Summary** (counts, dietary needs, Airbnb requests) and
+  **Log** fill in by themselves.
+- **Schedule**, **Settings** and **Airbnbs** hold what the page and the emails show.
+
+**Reply cards to print:** **markandally.us/rsvp/cards/** with the cards key from the Settings
+tab: one card per invitation, four to a sheet, each with its QR code in an engraved oval.
+(See them with made-up guests at `/rsvp/cards/?demo`.)
+
+**Reminders:** the Sheet's **Wedding** menu emails RSVP reminders to everyone who saved an
+email but hasn't replied, and the schedule to everyone coming.
+
+Setup, the Sheet's tabs and the menu: [`apps-script/README.md`](apps-script/README.md).
 
 ## Guest photos and song requests
 
@@ -70,23 +100,30 @@ The only way in is the little **duck** that waddles along the line at the foot o
 
 ## QR codes
 
-`print/` holds the save-the-date QR code (vector SVG, 2400px PNG, and a print PDF) pointing at
-the home page. For invitations, make one that also unlocks the Details page:
+`print/` holds the save-the-date QR code (vector SVG, 2400px PNG, and a print PDF). It points at
+the old address, which forwards to markandally.us, so printed save-the-dates keep working. Make
+a QR code for any other page with:
 
 ```sh
-npm run qr -- "https://mleggiero.github.io/wedding-site/details/?key=YOUR-PASSWORD" invitation
+npm run qr -- "https://markandally.us/travel/" travel
 ```
 
-Don't rename this repo or the GitHub account once QR codes are printed.
+Each invitation's own QR code is on its reply card (see [RSVP](#rsvp)). Keep the domain, this
+repo's name and the GitHub account once anything is printed.
 
 ## Run it locally
 
 ```sh
 npm install
-npm run dev       # http://localhost:4321/wedding-site/
+npm run dev       # http://localhost:4321/
 npm run build     # static site in dist/
 npm run check     # type check
 ```
+
+To try the RSVP pages without the real Sheet, run `npm run rsvp:mock` (a stand-in for Google
+with made-up guests), then start the site with
+`PUBLIC_GUEST_ENDPOINT=http://localhost:8787/exec npm run dev` and open
+`http://localhost:4321/rsvp/?k=RTHRN4`.
 
 ## Photos
 
@@ -124,4 +161,4 @@ in `src/lib/woodland.ts`: the mushrooms come up at the foot of each page (a diff
 side), and one butterfly or moth perches on each page, now and then slowly moving its wings
 (`Butterfly.astro`; still for anyone who prefers less motion).
 
-> RSVP answers and the guest list will live in a Google Sheet, never in this public repo.
+> RSVP answers and the guest list live in a Google Sheet, never in this public repo.

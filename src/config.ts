@@ -16,19 +16,15 @@ export const site = {
   mapsUrl:
     'https://www.google.com/maps/search/?api=1&query=State+Botanical+Garden+of+Georgia%2C+2450+S+Milledge+Ave%2C+Athens%2C+GA+30605',
 
-  /**
-   * Courtesy password for the Details & RSVP pages. This is NOT security;
-   * it just keeps casual visitors out of the schedule. Set to '' to remove
-   * the prompt entirely. The invitation QR can unlock it with ?key=<password>.
-   */
-  detailsPassword: 'greenhouse',
-
   /** Shown in the FAQ and footer once filled in. */
   contactEmail: '',
 
   /**
-   * Google Apps Script web-app URL for guest photo uploads and song requests
-   * (setup: apps-script/README.md). Until it's set, those forms say "opening soon".
+   * Google Apps Script web-app URL for RSVPs, guest photo uploads, song requests
+   * and robot claims (setup: apps-script/README.md). Until it's set, those forms
+   * say "opening soon". To try the RSVP pages without Google, run
+   * `npm run rsvp:mock` and start the site with
+   * PUBLIC_GUEST_ENDPOINT=http://localhost:8787/exec.
    */
   guestEndpoint: 'https://script.google.com/macros/s/AKfycbxE41oUVWB28-4elEBQx9dPsSssTMD0rCp0W8QiNRe0rs3sIdBevpr6NLrpgUgZm8MQ/exec',
 
@@ -58,7 +54,7 @@ export const nav = [
   { href: '/travel/', label: 'Travel' },
   { href: '/registry/', label: 'Registry' },
   { href: '/faq/', label: 'FAQ' },
-  { href: '/details/', label: 'Details & RSVP', locked: true },
+  { href: '/rsvp/', label: 'Details & RSVP' },
 ] as const;
 
 /** Guest participation pages (footer + home page). */

@@ -1,0 +1,397 @@
+---
+// The reply cards to print and tuck into each invitation: the party's name, a
+// QR code in an engraved oval (after the invitation's reply card) and their own
+// link. The list comes from the Sheet, behind the cards key on its Settings
+// tab, so no guest's name is ever in this public repo. Not linked from the site.
+// Try it without the Sheet: /rsvp/cards/?demo
+import Base from '../../layouts/Base.astro';
+import Divider from '../../components/Divider.astro';
+import { site } from '../../config';
+import { artUrl } from '../../lib/art';
+import { REPLY_WINDOW } from '../../lib/card-art';
+import { withBase } from '../../lib/url';
+
+const endpoint = import.meta.env.PUBLIC_GUEST_ENDPOINT || site.guestEndpoint;
+const origin = (Astro.site ?? new URL('https://markandally.us')).origin;
+---
+
+<Base title="Reply cards" description="Printable reply cards with each party’s own QR code." bare>
+  <div class="cards-page" data-cards data-endpoint={endpoint} data-origin={origin} data-window={JSON.stringify(REPLY_WINDOW)}>
+    <header class="cards-head">
+      <p class="cards-head__eyebrow t-italic">for the two of us</p>
+      <h1 class="cards-head__title t-script">Reply cards</h1>
+      <Divider class="cards-head__divider" />
+      <p class="cards-head__lead">One for each invitation, with its own QR code and link. Print them four to a sheet of letter paper or card stock, and cut along the faint guides.</p>
+
+      <form class="cards-key" data-key-form>
+        <label class="cards-key__label" for="cards-key">Cards key</label>
+        <div class="cards-key__row">
+          <input id="cards-key" name="key" autocomplete="off" autocapitalize="none" spellcheck="false" required />
+          <button class="btn" type="submit">Open</button>
+        </div>
+        <p class="cards-key__hint">It’s on the Settings tab of the RSVP Sheet.</p>
+        <p class="cards-key__error" data-key-error role="alert" hidden></p>
+      </form>
+
+      <div class="cards-bar" data-bar hidden>
+        <p class="cards-bar__count" data-count></p>
+        <div class="cards-bar__actions">
+          <button class="btn" type="button" data-print>Print the cards</button>
+          <button class="btn btn--small" type="button" data-csv>Links as a spreadsheet</button>
+        </div>
+        <p class="cards-bar__note">Check each name before you print: guests can tell you about a misspelling on their page, but the card goes out first.</p>
+        <button class="cards-bar__forget" type="button" data-forget>Forget the key on this device</button>
+      </div>
+    </header>
+
+    <div class="sheets" data-sheets aria-live="polite"></div>
+
+    <p class="cards-back"><a href={withBase('/')}>Back to the site</a></p>
+  </div>
+
+  <template id="tpl-card">
+    <article class="card">
+      <div class="card__face">
+        <p class="card__by"></p>
+        <h2 class="card__name"></h2>
+        <p class="card__party"></p>
+        <div class="card__oval">
+          <img class="card__wreath" src={artUrl('reply-oval')} alt="" />
+          <svg class="card__qr" role="img"><path fill-rule="evenodd"></path></svg>
+        </div>
+        <p class="card__scan">scan, or visit</p>
+        <p class="card__link"></p>
+      </div>
+      <div class="card__tools">
+        <button type="button" class="card__dl" data-svg>QR as SVG</button>
+        <button type="button" class="card__dl" data-png>QR as PNG</button>
+      </div>
+    </article>
+  </template>
+</Base>
+
+<script>
+  import { startCards } from '../../scripts/rsvp/cards';
+  startCards();
+</script>
+
+<style>
+  @page {
+    size: letter;
+    margin: 0;
+  }
+  .cards-page {
+    padding: clamp(2.5rem, 6vw, 4rem) var(--gutter) 4rem;
+  }
+  .cards-head {
+    display: grid;
+    justify-items: center;
+    gap: 0.4rem;
+    max-width: 36rem;
+    margin: 0 auto clamp(2.5rem, 6vw, 3.5rem);
+    text-align: center;
+  }
+  .cards-head__eyebrow {
+    font-size: 1.2rem;
+  }
+  .cards-head__title {
+    font-size: clamp(3.4rem, 2.4rem + 4vw, 5.2rem);
+    line-height: 1.05;
+  }
+  .cards-head :global(.cards-head__divider) {
+    width: min(13rem, 60%);
+  }
+  .cards-head__lead {
+    margin-top: 0.4rem;
+    font-family: var(--font-caps);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.24rem;
+    line-height: 1.45;
+    color: var(--soft);
+    text-wrap: balance;
+  }
+  .cards-key {
+    width: min(100%, 26rem);
+    margin-top: 1.6rem;
+    text-align: left;
+  }
+  .cards-key__label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-family: var(--font-caps);
+    font-weight: 600;
+    font-size: 0.86rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--heading);
+  }
+  .cards-key__row {
+    display: flex;
+    gap: 0.8rem;
+  }
+  .cards-key__row input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 3rem;
+    padding: 0.5rem 0.85rem;
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    background: var(--paper-2);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 1.12rem;
+  }
+  .cards-key__row input:focus-visible {
+    outline: 2px solid var(--heading);
+    outline-offset: 2px;
+  }
+  .cards-key__hint,
+  .cards-key__error,
+  .cards-bar__note {
+    margin-top: 0.6rem;
+    font-family: var(--font-caps);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.06rem;
+    color: var(--soft);
+  }
+  .cards-key__error {
+    color: var(--heading);
+  }
+  .cards-bar {
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    margin-top: 1.2rem;
+  }
+  .cards-bar__count {
+    font-family: var(--font-caps);
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--heading);
+  }
+  .cards-bar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.8rem;
+  }
+  .cards-bar__note {
+    max-width: 30rem;
+    margin: 0;
+  }
+  .cards-bar__forget,
+  .cards-page :global(.card__dl) {
+    min-height: 2.75rem;
+    padding: 0 0.4rem;
+    border: 0;
+    background: none;
+    font-family: var(--font-caps);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.04rem;
+    color: var(--heading);
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+  }
+  .cards-back {
+    margin-top: 3rem;
+    text-align: center;
+    font-family: var(--font-caps);
+    font-style: italic;
+    font-size: 1.1rem;
+  }
+
+  /* ---------- the cards: on screen, a row of them at their printed size ---------- */
+  .sheets {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2.2rem 2rem;
+  }
+  .sheets :global(.sheet) {
+    display: contents;
+  }
+  .sheets :global(.card) {
+    display: grid;
+    justify-items: center;
+    gap: 0.3rem;
+  }
+  /* 4¼ × 5½ inches (A2), the size of a reply card */
+  .sheets :global(.card__face) {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+    width: 4.25in;
+    height: 5.5in;
+    padding: 0.46in 0.44in 0.42in;
+    background: var(--paper);
+    box-shadow: 0 0 0 1px rgb(117 126 60 / 0.18);
+    text-align: center;
+    color: var(--text);
+  }
+  /* a double rule inside the edge, like the invitation's cards */
+  .sheets :global(.card__face)::before,
+  .sheets :global(.card__face)::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+  }
+  /* (a quarter inch in, clear of the edge most home printers can't reach) */
+  .sheets :global(.card__face)::before {
+    inset: 0.25in;
+    border: 1px solid var(--ink);
+  }
+  .sheets :global(.card__face)::after {
+    inset: calc(0.25in + 4px);
+    border: 1px solid var(--rule);
+  }
+  .sheets :global(.card__by) {
+    font-family: var(--font-caps);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 12.5pt;
+    line-height: 1.2;
+    color: var(--soft);
+  }
+  .sheets :global(.card__name) {
+    max-width: 100%;
+    margin-top: 0.02in;
+    padding: 0 0.1em;
+    font-family: var(--font-script);
+    font-weight: 400;
+    font-size: 30pt;
+    line-height: 1.1;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  .sheets :global(.card__party) {
+    font-family: var(--font-caps);
+    font-weight: 600;
+    font-size: 7.6pt;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    font-variant-numeric: lining-nums;
+    color: var(--heading);
+  }
+  .sheets :global(.card__oval) {
+    position: relative;
+    width: 3in;
+    aspect-ratio: 420 / 452;
+    margin-top: 0.02in;
+  }
+  .sheets :global(.card__wreath) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .sheets :global(.card__qr) {
+    position: absolute;
+    overflow: visible;
+  }
+  .sheets :global(.card__qr path) {
+    fill: var(--heading);
+  }
+  .sheets :global(.card__scan) {
+    margin-top: auto;
+    font-family: var(--font-caps);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 11pt;
+    line-height: 1.2;
+    color: var(--soft);
+  }
+  .sheets :global(.card__link) {
+    margin-top: 0.04in;
+    font-family: var(--font-caps);
+    font-weight: 600;
+    font-size: 8.4pt;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-variant-numeric: lining-nums;
+    color: var(--heading);
+  }
+  .sheets :global(.card__link b) {
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--text);
+  }
+  .sheets :global(.card__tools) {
+    display: flex;
+    gap: 0.6rem;
+  }
+
+  @media (max-width: 30rem) {
+    /* a phone shows the cards a little smaller */
+    .sheets :global(.card__face) {
+      zoom: 0.82;
+    }
+  }
+
+  /* ---------- printing: four cards to a sheet of letter paper, with cut guides ---------- */
+  @media print {
+    :global(html),
+    :global(body) {
+      background: #fff;
+    }
+    .cards-head,
+    .cards-back,
+    .sheets :global(.card__tools) {
+      display: none !important;
+    }
+    .cards-page {
+      padding: 0;
+    }
+    .sheets {
+      display: block;
+    }
+    .sheets :global(.sheet) {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(2, 4.25in);
+      grid-template-rows: repeat(2, 5.5in);
+      width: 8.5in;
+      height: 11in;
+      overflow: hidden;
+      break-after: page;
+    }
+    .sheets :global(.sheet:last-child) {
+      break-after: auto;
+    }
+    /* faint guides along the two cuts (they fall on the cards' edges) */
+    .sheets :global(.sheet)::before,
+    .sheets :global(.sheet)::after {
+      content: '';
+      position: absolute;
+      z-index: 2;
+      background: #d4d7c2;
+    }
+    .sheets :global(.sheet)::before {
+      left: calc(4.25in - 0.25px);
+      top: 0;
+      bottom: 0;
+      width: 0.5px;
+    }
+    .sheets :global(.sheet)::after {
+      top: calc(5.5in - 0.25px);
+      left: 0;
+      right: 0;
+      height: 0.5px;
+    }
+    .sheets :global(.card) {
+      display: block;
+    }
+    .sheets :global(.card__face) {
+      box-shadow: none;
+      zoom: 1;
+    }
+  }
+</style>

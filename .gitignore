@@ -11,3 +11,6 @@ originals/
 # logs & OS junk
 npm-debug.log*
 .DS_Store
+
+# the RSVP stand-in's emails (npm run rsvp:mock)
+.rsvp-mock/

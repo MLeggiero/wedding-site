@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 // Print-ready QR codes (SVG = vector for the printer, PNG = 2400px raster).
 //
-//   npm run qr                                   → save-the-date QR for the home page
-//   npm run qr -- "https://mleggiero.github.io/wedding-site/details/?key=PASSWORD" invitation
+//   npm run qr                                         → a QR code for the home page
+//   npm run qr -- "https://markandally.us/travel/" travel
 //
-// The invitation version can carry ?key=<password> so scanning it unlocks the
-// Details & RSVP pages automatically.
+// Each invitation's own RSVP code is printed on its reply card instead: open
+// markandally.us/rsvp/cards/ with the cards key from the RSVP Sheet.
 
 import QRCode from 'qrcode';
 import { mkdir, writeFile } from 'node:fs/promises';
 
-const url = process.argv[2] ?? 'https://mleggiero.github.io/wedding-site/';
+const url = process.argv[2] ?? 'https://markandally.us/';
 const name = process.argv[3] ?? 'save-the-date';
 
 const variants = [

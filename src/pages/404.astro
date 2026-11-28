@@ -6,6 +6,15 @@ import { withBase } from '../lib/url';
 ---
 
 <Base title="Page not found">
+  <script is:inline slot="head">
+    // markandally.us/rsvp/K7M3QP, the link printed on each reply card, opens that invitation's RSVP page
+    (() => {
+      const m = decodeURIComponent(location.pathname).match(/^\/rsvp\/([a-z0-9][a-z0-9 -]{2,16})\/?$/i);
+      if (!m) return;
+      document.documentElement.style.visibility = 'hidden';
+      location.replace('/rsvp/?k=' + encodeURIComponent(m[1].toUpperCase().replace(/[^A-Z0-9]/g, '')));
+    })();
+  </script>
   <FloralSection flora="full" corners="bottom" label="Page not found" class="lost" butterfly={{ kind: 'gulf-fritillary', pose: 'closed' }} floor={['floor-log', 'floor-chanterelles']}>
     <SectionHeading eyebrow="page not found" title="Off the path" />
     <p class="lost__home"><a class="btn" href={withBase('/')}>Home</a></p>

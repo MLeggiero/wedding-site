@@ -7,4 +7,6 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory' },
   devToolbar: { enabled: false },
+  // the old Details page is now the RSVP page
+  redirects: { '/details': '/rsvp/' },
 });

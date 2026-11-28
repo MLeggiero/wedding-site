@@ -11,6 +11,7 @@ import {
 } from './flora';
 import { archBack, archFront } from './hero-art';
 import { inviteWide, inviteTall, keepsakeWide, keepsakeTall } from './invite-art';
+import { replyOval } from './card-art';
 import { floorLog, floorChanterelles, butterflyWingsArt as wings, butterflyBodyArt as body, fritillaryClosedWingsArt, fritillaryClosedBodyArt } from './woodland';
 import { withBase } from './url';
 
@@ -31,6 +32,8 @@ const builders = {
   // the photo in its oval wreath below it
   'keepsake-wide': keepsakeWide,
   'keepsake-tall': keepsakeTall,
+  // the printed reply card's oval, round each party's QR code
+  'reply-oval': replyOval,
   // the forest floor at the foot of a section, laid over corner-low
   'floor-log': floorLog,
   'floor-chanterelles': floorChanterelles,

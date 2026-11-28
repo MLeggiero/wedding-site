@@ -6,8 +6,11 @@ import Flora from './Flora.astro';
 
 interface Props {
   class?: string;
-  /** engraved sprigs over the corners: all four, two (top-left and bottom-right), the two top ones, or none */
-  sprigs?: 'four' | 'two' | 'top' | 'none';
+  /**
+   * engraved sprigs over the corners: all four, two (top-left and bottom-right), the two top
+   * ones, the two on the left or right (for cards side by side), or none
+   */
+  sprigs?: 'four' | 'two' | 'top' | 'left' | 'right' | 'none';
   /** 'page': centred, up to 40rem wide; 'fill': fill its grid cell */
   width?: 'page' | 'fill';
   /** semantic element for the card */
@@ -20,10 +23,10 @@ const { class: cls, sprigs = 'four', width = 'page', as: Tag = 'div' } = Astro.p
   {
     sprigs !== 'none' && (
       <div class="paper-card__sprigs" aria-hidden="true">
-        <Flora name="sprig-magnolia" class="paper-card__sprig paper-card__sprig--tl" />
-        {(sprigs === 'four' || sprigs === 'top') && <Flora name="sprig-dogwood" class="paper-card__sprig paper-card__sprig--tr" />}
-        {sprigs === 'four' && <Flora name="sprig-fern" class="paper-card__sprig paper-card__sprig--bl" />}
-        {(sprigs === 'four' || sprigs === 'two') && <Flora name="sprig-maypop" class="paper-card__sprig paper-card__sprig--br" />}
+        {['four', 'two', 'top', 'left'].includes(sprigs) && <Flora name="sprig-magnolia" class="paper-card__sprig paper-card__sprig--tl" />}
+        {['four', 'top', 'right'].includes(sprigs) && <Flora name="sprig-dogwood" class="paper-card__sprig paper-card__sprig--tr" />}
+        {['four', 'left'].includes(sprigs) && <Flora name="sprig-fern" class="paper-card__sprig paper-card__sprig--bl" />}
+        {['four', 'two', 'right'].includes(sprigs) && <Flora name="sprig-maypop" class="paper-card__sprig paper-card__sprig--br" />}
       </div>
     )
   }
@@ -82,5 +85,24 @@ const { class: cls, sprigs = 'four', width = 'page', as: Tag = 'div' } = Astro.p
     right: 0;
     bottom: 0;
     translate: 50% 50%;
+  }
+  /* phones: a card nearly fills the width, so the sprigs come in a little and stay on the
+     screen (no leaf sliced by its edge), clear of the card's words */
+  @media (max-width: 34rem) {
+    .paper-card :global(.paper-card__sprig) {
+      --flora-w: 104px;
+    }
+    .paper-card :global(.paper-card__sprig--tl) {
+      translate: calc(-50% + 26px) -50%;
+    }
+    .paper-card :global(.paper-card__sprig--tr) {
+      translate: calc(50% - 26px) -50%;
+    }
+    .paper-card :global(.paper-card__sprig--bl) {
+      translate: calc(-50% + 26px) 50%;
+    }
+    .paper-card :global(.paper-card__sprig--br) {
+      translate: calc(50% - 26px) 50%;
+    }
   }
 </style>

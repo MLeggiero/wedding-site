@@ -1,0 +1,898 @@
+---
+// Details & RSVP. Each invitation's reply card carries a code (its QR code and
+// its link, markandally.us/rsvp/CODE, open this page with it filled in). The
+// page finds the party in the Sheet (apps-script/Code.gs), asks for an email
+// first (which sends the schedule), then shows the schedule and the reply:
+// who's coming, the rehearsal dinner for parties invited to it, dietary needs,
+// a spot in one of the Airbnbs, and a note. Everything shown comes from the
+// Sheet, so the guest list never sits in this public repo.
+import Base from '../../layouts/Base.astro';
+import FloralSection from '../../components/FloralSection.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import PaperCard from '../../components/PaperCard.astro';
+import Divider from '../../components/Divider.astro';
+import { site } from '../../config';
+
+const endpoint = import.meta.env.PUBLIC_GUEST_ENDPOINT || site.guestEndpoint;
+---
+
+<Base title="RSVP" description="Details and RSVP for Ally & Mark’s wedding guests.">
+  <FloralSection flora="full" label="Details and RSVP" class="rsvp-room" butterfly={{ kind: 'gulf-fritillary', tilt: [26, -22] }} floor={['floor-chanterelles', 'floor-log']}>
+    <SectionHeading eyebrow="details & rsvp" title="Your invitation" lead="Enter the code from your invitation." ids={{ title: 'rsvp-title', lead: 'rsvp-lead' }} />
+    <p class="rsvp-switch" data-switch hidden>
+      <button type="button" class="rsvp-link" data-forget>Not you? Use another code</button>
+    </p>
+
+    <div class="rsvp" data-rsvp data-endpoint={endpoint} aria-live="polite">
+      <!-- 1. find the invitation -->
+      <div class="rsvp-solo" data-step="find">
+        <PaperCard class="rsvp-card" sprigs="top" as="section">
+          <form class="rsvp-form" data-find novalidate>
+            {!endpoint && <p class="tag rsvp-soon">Opening soon</p>}
+            <label class="rsvp-label" for="rsvp-code">Your code</label>
+            <div class="rsvp-inline">
+              <input id="rsvp-code" class="rsvp-input rsvp-input--code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" required disabled={!endpoint} />
+              <button class="btn" type="submit" disabled={!endpoint}>Open</button>
+            </div>
+            <p class="rsvp-hint">It’s on the reply card in your invitation.</p>
+            <p class="rsvp-error" data-error role="alert" hidden></p>
+          </form>
+        </PaperCard>
+      </div>
+
+      <p class="rsvp-loading" data-step="loading" hidden><span>Finding your invitation…</span></p>
+
+      <!-- 2. the email (the RSVP opens once it's saved) -->
+      <div class="rsvp-solo" data-step="email" hidden>
+        <PaperCard class="rsvp-card rsvp-card--email" sprigs="top" as="section">
+          <form class="rsvp-form" data-email-form novalidate>
+            <h2 class="cc-kicker rsvp-kicker" tabindex="-1" data-focus>First, your email</h2>
+            <p class="rsvp-intro">We’ll send you the schedule now, and a reminder or two before the day.</p>
+            <label class="rsvp-label" for="rsvp-email">Email</label>
+            <div class="rsvp-inline">
+              <input id="rsvp-email" class="rsvp-input" type="email" name="email" autocomplete="email" maxlength="120" required />
+              <button class="btn" type="submit">Save</button>
+            </div>
+            <input class="guest-form__hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <p class="rsvp-error" data-error role="alert" hidden></p>
+          </form>
+          <div class="rsvp-saved" data-email-saved hidden>
+            <p class="cc-kicker rsvp-kicker">Your email</p>
+            <p class="rsvp-saved__line"><span data-email-value></span> <button type="button" class="rsvp-link" data-email-change>Change</button></p>
+            <p class="rsvp-note" data-email-note hidden>The schedule is on its way to your inbox.</p>
+          </div>
+        </PaperCard>
+      </div>
+
+      <!-- 3. the schedule, and the reply beside it -->
+      <div class="rsvp-suite" data-step="suite" hidden>
+        <div class="rsvp-suite__day">
+          <PaperCard class="rsvp-card rsvp-card--day" sprigs="two" width="fill" as="section">
+            <h2 class="rsvp-title" tabindex="-1" data-focus>The schedule</h2>
+            <div class="day" data-days></div>
+            <div class="day-notes" data-notes hidden>
+              <h3 class="cc-kicker rsvp-kicker">Good to know</h3>
+              <dl class="facts" data-notes-list></dl>
+            </div>
+          </PaperCard>
+        </div>
+
+        <div class="rsvp-suite__reply">
+          <!-- the reply form -->
+          <form class="rsvp-reply" data-reply novalidate hidden>
+            <PaperCard class="rsvp-card" sprigs="right" width="fill" as="section">
+              <p class="cc-kicker rsvp-kicker" data-reply-by></p>
+              <fieldset class="rsvp-part" data-part="wedding">
+                <legend class="rsvp-title">The wedding</legend>
+                <p class="rsvp-sub">Saturday, April 24. Tick everyone who’s coming.</p>
+                <ul class="ticks" data-ticks="wedding"></ul>
+                <p class="rsvp-hint">Leave everyone unticked if you can’t make it.</p>
+              </fieldset>
+
+              <fieldset class="rsvp-part" data-part="rehearsal" hidden>
+                <legend class="rsvp-title">The rehearsal dinner</legend>
+                <p class="rsvp-sub" data-rehearsal-when>Friday, April 23</p>
+                <button type="button" class="btn btn--small rsvp-same" data-same>Same as the wedding</button>
+                <ul class="ticks" data-ticks="rehearsal"></ul>
+              </fieldset>
+
+              <fieldset class="rsvp-part" data-part="diet" hidden>
+                <legend class="rsvp-title">Dietary needs</legend>
+                <p class="rsvp-sub" data-diet-sub>Anything we should know for dinner? Leave it blank if not.</p>
+                <ul class="diets" data-diets></ul>
+              </fieldset>
+            </PaperCard>
+
+            <PaperCard class="rsvp-card" sprigs="left" width="fill" as="section">
+              <div class="rsvp-part rsvp-part--first" data-part="stay" hidden>
+                <h2 class="rsvp-title">A place to stay</h2>
+                <p class="rsvp-sub">Optional. We’ve booked <span data-stay-count>three</span> Airbnbs for friends and family. If you haven’t found a place, tell us which you’d like and we’ll sort out who stays where.</p>
+                <fieldset class="choice">
+                  <legend class="visually-hidden">Do you need a place to stay?</legend>
+                  <label class="choice__opt"><input type="radio" name="stay" value="no" /> <span>We have a place</span></label>
+                  <label class="choice__opt"><input type="radio" name="stay" value="yes" /> <span>We’d love a spot</span></label>
+                </fieldset>
+                <div class="stay-more" data-stay-more hidden>
+                  <fieldset class="homes-set">
+                    <legend class="rsvp-label">Which would you like?</legend>
+                    <ul class="homes" data-homes></ul>
+                  </fieldset>
+                  <fieldset class="beds-set">
+                    <legend class="rsvp-label">Who needs a bed?</legend>
+                    <ul class="beds" data-beds></ul>
+                  </fieldset>
+                  <p class="rsvp-error" data-stay-error role="alert" hidden></p>
+                </div>
+              </div>
+
+              <div class="rsvp-part" data-part="notes">
+                <h2 class="rsvp-title"><label for="rsvp-comments">Anything else?</label></h2>
+                <p class="rsvp-sub" id="rsvp-comments-hint">Did we misspell a name? Correct it here, or leave us a note.</p>
+                <textarea id="rsvp-comments" class="rsvp-input rsvp-textarea" name="comments" rows="3" maxlength="1000" aria-describedby="rsvp-comments-hint"></textarea>
+              </div>
+
+              <input class="guest-form__hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+              <div class="rsvp-send">
+                <button class="btn" type="submit">Send RSVP</button>
+                <p class="rsvp-error" data-error role="alert" hidden></p>
+              </div>
+            </PaperCard>
+          </form>
+
+          <!-- sent: what we have, and a way to change it -->
+          <div data-done hidden>
+            <PaperCard class="rsvp-card rsvp-card--done" sprigs="right" width="fill" as="section">
+              <p class="rsvp-thanks t-script" tabindex="-1" data-focus data-thanks>Thank you!</p>
+              <Divider class="rsvp-done__divider" />
+              <p class="rsvp-intro rsvp-intro--center" data-done-lead></p>
+              <dl class="facts facts--ruled" data-summary></dl>
+              <div class="rsvp-done__change" data-change-wrap>
+                <button type="button" class="btn" data-change>Change your reply</button>
+                <p class="rsvp-hint" data-change-until></p>
+              </div>
+              <p class="rsvp-hint rsvp-hint--center" data-closed hidden></p>
+            </PaperCard>
+          </div>
+        </div>
+      </div>
+
+      <noscript>
+        <p class="rsvp-hint rsvp-hint--center">The RSVP needs JavaScript turned on in your browser.</p>
+      </noscript>
+    </div>
+
+    <!-- rows the script fills in -->
+    <template id="tpl-day">
+      <section class="day__group"><h3 class="day__name"></h3><ol class="day__list"></ol></section>
+    </template>
+    <template id="tpl-event">
+      <li class="day__row"><span class="day__time"></span><span class="day__what"><span class="day__event"></span><span class="day__where"></span></span></li>
+    </template>
+    <template id="tpl-tick">
+      <li class="tick-row"><label class="tick"><input type="checkbox" /><span class="tick__box" aria-hidden="true"></span><span class="tick__name"></span></label></li>
+    </template>
+    <template id="tpl-open">
+      <li class="tick-row tick-row--open">
+        <label class="tick"><input type="checkbox" /><span class="tick__box" aria-hidden="true"></span><span class="visually-hidden" data-open-label>Your guest is coming</span></label>
+        <input class="rsvp-input rsvp-input--name" type="text" maxlength="80" autocomplete="off" placeholder="Your guest’s name" aria-label="Your guest’s name" />
+      </li>
+    </template>
+    <template id="tpl-diet">
+      <li class="diet"><label class="diet__label"><span class="diet__name"></span><input class="rsvp-input" type="text" maxlength="200" placeholder="None" /></label></li>
+    </template>
+    <template id="tpl-home">
+      <li class="home">
+        <p class="home__name"></p>
+        <p class="home__facts"></p>
+        <p class="home__about"></p>
+        <a class="home__link" target="_blank" rel="noopener">See the listing<span class="visually-hidden"> (opens a new tab)</span></a>
+        <div class="home__pick">
+          <label class="pick"><input type="radio" name="first" /><span>First</span></label>
+          <label class="pick"><input type="radio" name="second" /><span>Second</span></label>
+        </div>
+      </li>
+    </template>
+    <template id="tpl-bed">
+      <li class="bed">
+        <span class="bed__name"></span>
+        <label class="tick tick--small"><input type="checkbox" data-bed /><span class="tick__box" aria-hidden="true"></span><span>Needs a bed</span></label>
+        <label class="tick tick--small"><input type="checkbox" data-car /><span class="tick__box" aria-hidden="true"></span><span>Has a car</span></label>
+      </li>
+    </template>
+    <template id="tpl-fact">
+      <div class="fact"><dt></dt><dd></dd></div>
+    </template>
+  </FloralSection>
+</Base>
+
+<script>
+  import { start } from '../../scripts/rsvp/page';
+  start();
+</script>
+
+<style>
+  /* ---------- layout ---------- */
+  .rsvp {
+    margin-top: clamp(2.5rem, 6vw, 3.75rem);
+  }
+  .rsvp-switch {
+    margin-top: 0.9rem;
+    text-align: center;
+  }
+  .rsvp-solo {
+    margin-bottom: clamp(4.5rem, 9vw, 5.5rem);
+  }
+  .rsvp-suite {
+    display: grid;
+    gap: clamp(4.5rem, 9vw, 5.5rem);
+    width: min(100% - 2 * max(var(--gutter), 1.75rem), 40rem);
+    margin-inline: auto;
+  }
+  .rsvp-suite__reply,
+  .rsvp-reply {
+    display: grid;
+    gap: clamp(4.5rem, 9vw, 5.5rem);
+    align-content: start;
+  }
+  /* wide screens: the schedule on the left (it stays in view), the reply on the right, like
+     an invitation's details card and reply card laid side by side */
+  @media (min-width: 62rem) {
+    .rsvp-suite {
+      grid-template-columns: minmax(0, 23rem) minmax(0, 38rem);
+      gap: 4.5rem;
+      justify-content: center;
+      width: min(100% - 2 * var(--gutter), 66rem);
+    }
+    .rsvp-suite__day {
+      position: sticky;
+      top: 2.5rem;
+      align-self: start;
+    }
+  }
+  .rsvp-suite :global(.rsvp-card--day .paper-card__body) {
+    padding-inline: clamp(1.4rem, 4vw, 2.2rem);
+  }
+
+  /* ---------- type ---------- */
+  .rsvp-kicker {
+    margin-bottom: 0.5rem;
+  }
+  .rsvp-title {
+    padding: 0;
+    font-family: var(--font-caps);
+    font-weight: 600;
+    font-size: clamp(1.45rem, 1.3rem + 0.6vw, 1.75rem);
+    line-height: 1.2;
+    color: var(--heading);
+  }
+  .rsvp-title:focus,
+  [data-focus]:focus {
+    outline: none;
+  }
+  .rsvp-sub {
+    margin: 0.3rem 0 1rem;
+    font-family: var(--font-caps);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.2rem;
+    line-height: 1.4;
+    color: var(--soft);
+  }
+  .rsvp-intro {
+    margin: 0 0 1.2rem;
+    font-size: 1.14rem;
+    line-height: 1.55;
+  }
+  .rsvp-intro--center {
+    text-align: center;
+    text-wrap: balance;
+  }
+  .rsvp-label {
+    display: block;
+    margin-bottom: 0.4rem;
+    padding: 0;
+    font-family: var(--font-caps);
+    font-weight: 600;
+    font-size: 0.86rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--heading);
+  }
+  .rsvp-hint {
+    margin-top: 0.7rem;
+    font-family: var(--font-caps);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.08rem;
+    color: var(--soft);
+  }
+  .rsvp-hint--center {
+    text-align: center;
+  }
+  .rsvp-error {
+    margin-top: 0.8rem;
+    font-style: italic;
+    color: var(--heading);
+  }
+  .rsvp-error::before {
+    content: '';
+    display: inline-block;
+    width: 0.45em;
+    height: 0.45em;
+    margin-right: 0.5em;
+    border: 1px solid var(--ink);
+    rotate: 45deg;
+    translate: 0 -0.12em;
+  }
+  .rsvp-note {
+    margin-top: 0.35rem;
+    font-family: var(--font-caps);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.1rem;
+    color: var(--soft);
+  }
+  .rsvp-soon {
+    display: block;
+    width: fit-content;
+    margin: 0 auto 1.4rem;
+  }
+  /* a quiet text button */
+  .rsvp-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.15rem;
+    border: 0;
+    background: none;
+    font-family: var(--font-caps);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.12rem;
+    color: var(--heading);
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+  }
+  .rsvp-link:hover {
+    color: var(--text);
+    text-decoration-color: var(--heading);
+  }
+
+  /* ---------- fields ---------- */
+  .rsvp-form {
+    font-size: 1.12rem;
+  }
+  .rsvp-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+  .rsvp-input {
+    flex: 1 1 12rem;
+    min-width: 0;
+    min-height: 3rem;
+    padding: 0.5rem 0.85rem;
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    background: var(--paper-2);
+    color: var(--text);
+    font: inherit;
+    font-family: var(--font-body);
+    font-size: 1.12rem;
+  }
+  .rsvp-input:focus-visible,
+  .rsvp-textarea:focus-visible {
+    outline: 2px solid var(--heading);
+    outline-offset: 2px;
+  }
+  .rsvp-input::placeholder {
+    color: color-mix(in srgb, var(--soft) 62%, var(--paper));
+    font-style: italic;
+  }
+  .rsvp-input--code {
+    flex-basis: 9rem;
+    font-family: var(--font-caps);
+    font-weight: 600;
+    font-size: 1.3rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+  .rsvp-textarea {
+    display: block;
+    width: 100%;
+    resize: vertical;
+  }
+  .rsvp-saved__line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.6rem;
+    font-size: 1.18rem;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- the schedule ---------- */
+  .rsvp-suite :global(.rsvp-card--day) .rsvp-title {
+    text-align: center;
+  }
+  .day {
+    margin-top: 1.1rem;
+  }
+  .day :global(.day__group + .day__group) {
+    margin-top: 1.4rem;
+  }
+  .day :global(.day__name) {
+    margin-bottom: 0.2rem;
+    font-family: var(--font-caps);
+    font-weight: 600;
+    font-size: 0.82rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--soft);
+  }
+  .day :global(.day__list) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .day :global(.day__row) {
+    display: grid;
+    grid-template-columns: 5.6rem 1fr;
+    gap: 0.8rem;
+    padding: 0.75rem 0 0.8rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .day :global(.day__time) {
+    padding-top: 0.28rem;
+    font-family: var(--font-caps);
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-variant-numeric: lining-nums;
+    white-space: nowrap;
+    color: var(--heading);
+  }
+  .day :global(.day__what) {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .day :global(.day__event) {
+    font-family: var(--font-caps);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.32rem;
+    line-height: 1.3;
+    color: var(--text);
+  }
+  .day :global(.day__where) {
+    font-size: 1rem;
+    line-height: 1.45;
+    color: var(--soft);
+  }
+  .day :global(.day__where:empty) {
+    display: none;
+  }
+  .day :global(.day__where a) {
+    margin-left: 0.3em;
+    white-space: nowrap;
+  }
+  .day-notes {
+    margin-top: 1.7rem;
+    text-align: center;
+  }
+  .facts {
+    margin: 0;
+    text-align: left;
+  }
+  .facts :global(.fact) {
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.4rem 0;
+  }
+  .facts :global(dt) {
+    font-family: var(--font-caps);
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--heading);
+  }
+  .facts :global(dd) {
+    margin: 0;
+    font-size: 1.04rem;
+    line-height: 1.5;
+  }
+  .facts--ruled {
+    margin-top: 1.4rem;
+    border-top: 1px solid var(--rule);
+  }
+  .facts--ruled :global(.fact) {
+    grid-template-columns: 11.5rem 1fr;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .facts--ruled :global(dt) {
+    padding-top: 0.28rem;
+    letter-spacing: 0.18em;
+  }
+  @media (max-width: 30rem) {
+    .facts--ruled :global(.fact) {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
+  }
+
+  /* ---------- the reply ---------- */
+  .rsvp-part {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .rsvp-part + .rsvp-part {
+    margin-top: 2.1rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--rule);
+  }
+  .rsvp-part > legend {
+    float: left;
+    width: 100%;
+  }
+  .rsvp-part > legend + * {
+    clear: left;
+  }
+  .rsvp-same {
+    margin: 0 0 0.9rem;
+  }
+  .ticks,
+  .diets,
+  .beds,
+  .homes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .ticks :global(.tick-row) {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+  }
+  .ticks :global(.tick-row--open) {
+    flex-wrap: nowrap;
+  }
+  .ticks :global(.tick-row--open .rsvp-input) {
+    flex: 1 1 auto;
+    min-height: 2.7rem;
+  }
+  /* a box ruled like the buttons, ticked with a pen stroke */
+  .rsvp :global(.tick) {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+    font-size: 1.2rem;
+    line-height: 1.3;
+  }
+  /* the real checkbox, unseen, lies over the drawn box */
+  .rsvp :global(.tick input) {
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    top: 50%;
+    translate: 0 -50%;
+    opacity: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+    cursor: pointer;
+  }
+  .rsvp :global(.tick__box) {
+    flex: none;
+    position: relative;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1px solid var(--ink);
+    border-radius: 1px;
+    background: var(--paper-2);
+    box-shadow: inset 0 0 0 2px var(--paper-2), inset 0 0 0 3px var(--rule);
+    transition: background 140ms var(--ease);
+  }
+  .rsvp :global(.tick__box)::after {
+    content: '';
+    position: absolute;
+    inset: -0.18rem -0.3rem 0.05rem 0.05rem;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.2 12.6c1.6 1.2 3.1 2.9 4.4 5.1.3.5.8.5 1.1 0 2.6-5.3 6.1-9.6 10.6-13.1' fill='none' stroke='%235c6331' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    opacity: 0;
+    scale: 0.7;
+    transition: opacity 140ms var(--ease), scale 160ms var(--ease);
+  }
+  .rsvp :global(.tick input:checked + .tick__box)::after {
+    opacity: 1;
+    scale: 1;
+  }
+  .rsvp :global(.tick input:focus-visible + .tick__box) {
+    outline: 2px solid var(--heading);
+    outline-offset: 3px;
+  }
+  .rsvp :global(.tick input:disabled + .tick__box) {
+    opacity: 0.45;
+  }
+  .rsvp :global(.tick:has(input:disabled)) {
+    cursor: not-allowed;
+    color: var(--soft);
+  }
+  .rsvp :global(.tick--small) {
+    gap: 0.55rem;
+    font-size: 1.04rem;
+  }
+  .rsvp :global(.tick--small .tick__box) {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+  .rsvp :global(.tick--small input) {
+    width: 1.3rem;
+    height: 1.3rem;
+  }
+
+  .diets :global(.diet + .diet) {
+    margin-top: 0.8rem;
+  }
+  .diets :global(.diet__label) {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .diets :global(.diet__name) {
+    font-family: var(--font-caps);
+    font-style: italic;
+    font-weight: 600;
+    font-size: 1.12rem;
+    color: var(--heading);
+  }
+
+  /* ---------- a place to stay ---------- */
+  .choice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .choice__opt {
+    position: relative;
+    display: inline-flex;
+    flex: 1 1 12rem;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.45rem 1rem;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: var(--paper-2);
+    font-family: var(--font-caps);
+    font-style: italic;
+    font-weight: 600;
+    font-size: 1.16rem;
+    color: var(--heading);
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease), background 140ms var(--ease);
+  }
+  .choice__opt input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .choice__opt:has(input:checked) {
+    border-color: var(--ink);
+    background: var(--wash);
+    box-shadow: inset 0 0 0 3px var(--paper-2), inset 0 0 0 4px var(--rule);
+  }
+  .choice__opt:has(input:focus-visible) {
+    outline: 2px solid var(--heading);
+    outline-offset: 2px;
+  }
+  .stay-more {
+    margin-top: 1.4rem;
+  }
+  .homes-set,
+  .beds-set {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .beds-set {
+    margin-top: 1.5rem;
+  }
+  .homes {
+    display: grid;
+    gap: 0.9rem;
+  }
+  .homes :global(.home) {
+    display: grid;
+    gap: 0.15rem;
+    padding: 1rem 1.1rem 0.9rem;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: var(--paper-2);
+    transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease);
+  }
+  .homes :global(.home.is-picked) {
+    border-color: var(--ink);
+    box-shadow: inset 0 0 0 3px var(--paper-2), inset 0 0 0 4px var(--rule);
+  }
+  .homes :global(.home__name) {
+    font-family: var(--font-caps);
+    font-weight: 600;
+    font-size: 0.98rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--heading);
+  }
+  .homes :global(.home__facts) {
+    font-family: var(--font-caps);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.12rem;
+    color: var(--soft);
+  }
+  .homes :global(.home__about) {
+    font-size: 1.02rem;
+    line-height: 1.45;
+  }
+  .homes :global(.home__facts:empty),
+  .homes :global(.home__about:empty) {
+    display: none;
+  }
+  .homes :global(.home__link) {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    font-family: var(--font-caps);
+    font-style: italic;
+    font-weight: 600;
+    font-size: 1.06rem;
+  }
+  .homes :global(.home__pick) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.4rem;
+  }
+  .homes :global(.pick) {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.3rem 0.95rem;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    font-family: var(--font-caps);
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--heading);
+    cursor: pointer;
+    transition: border-color 140ms var(--ease), background 140ms var(--ease);
+  }
+  .homes :global(.pick input) {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .homes :global(.pick:has(input:checked)) {
+    border-color: var(--heading);
+    background: var(--heading);
+    color: var(--paper);
+  }
+  .homes :global(.pick:has(input:focus-visible)) {
+    outline: 2px solid var(--heading);
+    outline-offset: 2px;
+  }
+  .beds :global(.bed) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 0.2rem 1.2rem;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .beds :global(.bed:first-child) {
+    border-top: 1px solid var(--rule);
+  }
+  .beds :global(.bed:last-child) {
+    border-bottom: 0;
+  }
+  .beds :global(.bed__name) {
+    font-size: 1.14rem;
+  }
+  @media (max-width: 30rem) {
+    .beds :global(.bed) {
+      grid-template-columns: auto auto;
+      justify-content: start;
+      padding-top: 0.6rem;
+    }
+    .beds :global(.bed__name) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .rsvp-send {
+    display: grid;
+    justify-items: center;
+    margin-top: 2.2rem;
+    text-align: center;
+  }
+  .rsvp-send .btn {
+    min-width: 12rem;
+  }
+
+  /* ---------- sent ---------- */
+  .rsvp-card--done :global(.paper-card__body) {
+    display: grid;
+    justify-items: center;
+  }
+  .rsvp-thanks {
+    font-size: clamp(3.4rem, 2.6rem + 3vw, 4.6rem);
+    line-height: 1.05;
+    text-align: center;
+  }
+  .rsvp-card--done :global(.rsvp-done__divider) {
+    width: min(12rem, 60%);
+    margin-block: 0.2rem 1rem;
+  }
+  .rsvp-card--done .facts {
+    width: 100%;
+  }
+  .rsvp-done__change {
+    display: grid;
+    justify-items: center;
+    margin-top: 1.8rem;
+  }
+
+  /* ---------- waiting ---------- */
+  .rsvp-loading {
+    margin: 1rem 0 clamp(4.5rem, 9vw, 5.5rem);
+    text-align: center;
+    font-family: var(--font-caps);
+    font-style: italic;
+    font-size: 1.3rem;
+    color: var(--soft);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rsvp-loading span {
+      animation: rsvp-breathe 1.6s ease-in-out infinite;
+    }
+    @keyframes rsvp-breathe {
+      50% {
+        opacity: 0.45;
+      }
+    }
+    .rsvp :global(.is-arriving) {
+      animation: rsvp-arrive 300ms var(--ease) both;
+    }
+    @keyframes rsvp-arrive {
+      from {
+        opacity: 0;
+        translate: 0 10px;
+      }
+    }
+  }
+</style>

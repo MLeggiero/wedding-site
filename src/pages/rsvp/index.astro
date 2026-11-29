@@ -106,11 +106,11 @@ const endpoint = import.meta.env.PUBLIC_GUEST_ENDPOINT || site.guestEndpoint;
             <PaperCard class="rsvp-card" sprigs="left" width="fill" as="section">
               <div class="rsvp-part rsvp-part--first" data-part="stay" hidden>
                 <h2 class="rsvp-title">A place to stay</h2>
-                <p class="rsvp-sub">Optional. We’ve booked <span data-stay-count>three</span> Airbnbs for friends and family. If you haven’t found a place, tell us which you’d like and we’ll sort out who stays where.</p>
+                <p class="rsvp-sub">We’ve booked <span data-stay-count>three</span> Airbnbs for friends and family, and we’ll sort out who stays where.</p>
                 <fieldset class="choice">
-                  <legend class="visually-hidden">Do you need a place to stay?</legend>
-                  <label class="choice__opt"><input type="radio" name="stay" value="no" /> <span>We have a place</span></label>
-                  <label class="choice__opt"><input type="radio" name="stay" value="yes" /> <span>We’d love a spot</span></label>
+                  <legend class="rsvp-label choice__question">Do you need a spot?</legend>
+                  <label class="choice__opt"><input type="radio" name="stay" value="no" /><span class="choice__dot" aria-hidden="true"></span><span data-stay-no>No, we don’t need one</span></label>
+                  <label class="choice__opt"><input type="radio" name="stay" value="yes" /><span class="choice__dot" aria-hidden="true"></span><span data-stay-yes>Yes, we’d love a spot</span></label>
                 </fieldset>
                 <div class="stay-more" data-stay-more hidden>
                   <fieldset class="homes-set">
@@ -668,25 +668,58 @@ const endpoint = import.meta.env.PUBLIC_GUEST_ENDPOINT || site.guestEndpoint;
     padding: 0;
     border: 0;
   }
+  .choice__question {
+    margin-bottom: 0.75rem;
+  }
+  /* a yes-or-no answer, each with a drawn ring that fills when chosen */
   .choice__opt {
     position: relative;
     display: inline-flex;
-    flex: 1 1 12rem;
+    flex: 1 1 14rem;
     align-items: center;
-    justify-content: center;
-    min-height: 3rem;
-    padding: 0.45rem 1rem;
+    gap: 0.8rem;
+    min-height: 3.25rem;
+    padding: 0.5rem 1.1rem;
     border: 1px solid var(--rule);
     border-radius: 2px;
     background: var(--paper-2);
     font-family: var(--font-caps);
     font-style: italic;
     font-weight: 600;
-    font-size: 1.16rem;
+    font-size: 1.2rem;
+    line-height: 1.25;
     color: var(--heading);
-    text-align: center;
+    text-align: left;
     cursor: pointer;
     transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease), background 140ms var(--ease);
+  }
+  @media (hover: hover) {
+    .choice__opt:hover {
+      border-color: var(--ink);
+    }
+  }
+  .choice__dot {
+    flex: none;
+    position: relative;
+    width: 1.35rem;
+    height: 1.35rem;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper-2);
+  }
+  .choice__dot::after {
+    content: '';
+    position: absolute;
+    inset: 0.24rem;
+    border-radius: 50%;
+    background: var(--heading);
+    opacity: 0;
+    scale: 0.4;
+    transition: opacity 140ms var(--ease), scale 160ms var(--ease);
+  }
+  .choice__opt:has(input:checked) .choice__dot::after {
+    opacity: 1;
+    scale: 1;
   }
   .choice__opt input {
     position: absolute;

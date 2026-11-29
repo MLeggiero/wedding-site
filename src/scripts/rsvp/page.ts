@@ -373,6 +373,7 @@ export function start() {
   function refresh() {
     if (!data) return;
     let anyone = false;
+    let count = 0;
     for (const pl of places) {
       const name = placeName(pl);
       // an open place can come to the rehearsal dinner once it has a name
@@ -383,6 +384,7 @@ export function start() {
       }
       const coming = isComing(pl);
       anyone ||= coming;
+      if (coming) count += 1;
       pl.diet.hidden = !coming;
       pl.dietName.textContent = name || 'Your guest';
       pl.bedRow.hidden = !coming;
@@ -396,6 +398,10 @@ export function start() {
       : 'Anything we should know for dinner? Leave it blank if none.';
     const stay = q('[data-part="stay"]', replyForm);
     stay.hidden = !anyone || !data.airbnbs.length;
+    // the answers in the guest's own voice: "I" for one, "we" for more
+    const solo = count === 1;
+    q('[data-stay-no]', replyForm).textContent = solo ? 'No, I don’t need one' : 'No, we don’t need one';
+    q('[data-stay-yes]', replyForm).textContent = solo ? 'Yes, I’d love a spot' : 'Yes, we’d love a spot';
     const wants = replyForm.querySelector<HTMLInputElement>('input[name="stay"]:checked')?.value === 'yes';
     q('[data-stay-more]', replyForm).hidden = !wants;
     for (const home of replyForm.querySelectorAll<HTMLElement>('.home')) {
@@ -462,8 +468,9 @@ export function start() {
     if (stayOpen && answer === 'yes') {
       const err = q('[data-stay-error]', replyForm);
       if (!places.some((pl) => isComing(pl) && pl.bed.checked)) {
-        setError(err, 'Tick who needs a bed, or choose “We have a place”.');
-        return 'Tick who needs a bed, or choose “We have a place”.';
+        const msg = `Tick who needs a bed, or choose “${q('[data-stay-no]', replyForm).textContent}”.`;
+        setError(err, msg);
+        return msg;
       }
       if (!first) {
         setError(err, 'Please choose your first choice of Airbnb.');
@@ -547,7 +554,7 @@ export function start() {
       if (beds.length) {
         const picks = [reply.stay.first, reply.stay.second].filter(Boolean).join(', then ');
         facts.push(fact('A place to stay', `${beds.length === 1 ? 'One bed' : `${capital(spell(beds.length))} beds`}${picks ? `: ${picks}` : ''}. We’ll be in touch.`));
-      } else if (reply.stay.answer === 'no' && anyone) facts.push(fact('A place to stay', 'You have a place'));
+      } else if (reply.stay.answer === 'no' && anyone) facts.push(fact('A place to stay', 'No Airbnb needed'));
       if (reply.comments) facts.push(fact('Your note', reply.comments));
     }
     q('[data-summary]', done).replaceChildren(...facts);

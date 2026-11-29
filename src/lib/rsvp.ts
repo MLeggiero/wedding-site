@@ -27,7 +27,7 @@ export interface GuestReply {
 }
 
 export interface Stay {
-  /** 'yes': they'd like a spot in one of the Airbnbs; 'no': they have a place; '': not answered */
+  /** 'yes': they'd like a spot in one of the Airbnbs; 'no': they don't need one; '': not answered */
   answer: 'yes' | 'no' | '';
   first: string;
   second: string;

@@ -1,0 +1,17 @@
+name: Hiwonder NexArm
+blurb: A small desktop robot arm.
+scene: nexarm
+items:
+  - id: nexarm-standard-kit
+    label: NexArm Standard Kit
+    price: 279.99
+    url: https://www.hiwonder.com/products/nexarm?variant=42737911365719
+    note: Choose Standard Kit, No Extra Accessories
+chipIn:
+  suggested: [25, 50, 100]
+  note: NexArm fund
+project:
+  label: NexArm on GitHub
+  url: https://github.com/Hiwonder/NexArm
+credit: NexArm is by Hiwonder. The one in the room is our own drawing of it.
+checked: 2026-12-30

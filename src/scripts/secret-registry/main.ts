@@ -6,6 +6,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildWorld, blobShadow, LAYOUT } from './world';
 import { buildDuck, poseDuck, buildArm, armIK, setArm } from './robots';
 import { loadRealRobots } from './real';
+import { buildNexArm, type NexPose } from './nexarm';
 import { initUI, type RobotId } from './ui';
 
 const root = document.querySelector<HTMLElement>('[data-secret-registry]')!;
@@ -152,6 +153,44 @@ async function start() {
   };
   placeSeedling(0);
 
+  // the NexArm at the other end of the bench, watering a seedling of its own
+  const nex = buildNexArm();
+  const NEX_K = 1.35; // enlarged as much as the reBot, so their sizes compare truly
+  nex.root.scale.setScalar(NEX_K);
+  nex.root.position.set(bench.x - 0.36, world.benchTop, bench.z - 0.15);
+  nex.root.rotation.y = -2.28; // it faces the front left corner of the bench
+  scene.add(nex.root);
+  const NEX_REST: NexPose = { out: 0.2, up: 0.24, yaw: 0.45, pitch: 0 };
+  const NEX_OVER: NexPose = { out: 0.235, up: 0.25, yaw: 0, pitch: 0 };
+  const NEX_POUR: NexPose = { out: 0.225, up: 0.215, yaw: 0, pitch: 0.62 };
+  nex.move(NEX_POUR);
+  nex.root.updateMatrixWorld(true);
+  const sprout = world.potFactory(0.07, 0.115);
+  {
+    // the pot stands where the water lands
+    const p = nex.mouth.getWorldPosition(new THREE.Vector3());
+    sprout.position.set(p.x, world.benchTop, p.z);
+    const leaf = new THREE.MeshStandardMaterial({ color: '#7a874f', roughness: 0.75, side: THREE.DoubleSide });
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.004, 0.06, 8), leaf);
+    stem.position.y = 0.125;
+    sprout.add(stem);
+    for (const [a, y, s] of [[0.4, 0.13, 0.8], [2.6, 0.138, 0.9], [4.5, 0.146, 0.85], [1.5, 0.153, 0.6], [3.7, 0.155, 0.55]] as const) {
+      const l = new THREE.Mesh(new THREE.SphereGeometry(0.026, 12, 8), leaf);
+      l.scale.set(s, 0.12, s * 0.5);
+      l.position.set(Math.cos(a) * 0.024 * s, y, -Math.sin(a) * 0.024 * s);
+      l.rotation.set(0, a, 0.45, 'YXZ');
+      sprout.add(l);
+    }
+    scene.add(sprout);
+  }
+  // water: a handful of drops falling from the rose
+  const DROPS = 14;
+  const water = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0055, 8, 6), new THREE.MeshStandardMaterial({ color: '#a9c0c4', roughness: 0.2 }), DROPS);
+  water.frustumCulled = false;
+  water.visible = false;
+  scene.add(water);
+  nex.move(NEX_REST);
+
   // ---------------------------------------------------------------- camera
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -177,8 +216,9 @@ async function start() {
     const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect;
     const dist = Math.max(want / 2 / tanH, portrait ? 6 : 4.6);
     const elev = portrait ? 0.62 : 0.4;
-    // phones: the heading sits over the top of the view, so look a little higher
-    home.set(0, portrait ? 1.05 : 0.7, portrait ? -0.25 : -0.3);
+    // phones: the heading sits over the top of the view, so look a little higher;
+    // the picker takes two rows at the foot, so not by much
+    home.set(0, portrait ? 0.82 : 0.7, portrait ? -0.25 : -0.3);
     camera.position.set(0, home.y + Math.sin(elev) * dist, home.z + Math.cos(elev) * dist);
     controls.minDistance = dist * 0.7;
     controls.maxDistance = dist * 1.2;
@@ -342,6 +382,55 @@ async function start() {
     }
   }
 
+  // the NexArm swings over its seedling, tips the can, and swings back
+  const nexSteps: { to: NexPose; dur: number }[] = [
+    { to: NEX_OVER, dur: 1.8 },
+    { to: NEX_POUR, dur: 1.1 },
+    { to: NEX_POUR, dur: 2.4 },
+    { to: NEX_OVER, dur: 1.0 },
+    { to: NEX_REST, dur: 1.8 },
+    { to: NEX_REST, dur: 2.2 },
+  ];
+  let nexI = 0;
+  let nexT = 0;
+  let nexFrom = NEX_REST;
+  let pouring = false;
+  const drops = Array.from({ length: DROPS }, (_, i) => ({ t: 1, x: Math.sin(i * 2.4) * 0.014, z: Math.cos(i * 2.4) * 0.014 }));
+  const mouthAt = new THREE.Vector3();
+  const dropAt = new THREE.Matrix4();
+  function updateNex(dt: number) {
+    const s = nexSteps[nexI];
+    nexT = Math.min(1, nexT + dt / s.dur);
+    const k = ease(nexT);
+    const mix = (key: keyof NexPose) => nexFrom[key] + (s.to[key] - nexFrom[key]) * k;
+    const pitch = mix('pitch');
+    nex.move({ out: mix('out'), up: mix('up'), yaw: mix('yaw'), pitch });
+    if (nexT >= 1) {
+      nexFrom = s.to;
+      nexT = 0;
+      nexI = (nexI + 1) % nexSteps.length;
+    }
+    // drops start only while the can is tipped; ones already falling finish their fall
+    const pour = pitch > 0.5;
+    if (pour && !pouring) drops.forEach((d, i) => (d.t = -i / DROPS)); // one after another, not all at once
+    pouring = pour;
+    nex.root.updateMatrixWorld(true);
+    nex.mouth.getWorldPosition(mouthAt);
+    const soil = world.benchTop + 0.1;
+    let any = false;
+    drops.forEach((d, i) => {
+      d.t += dt * 2.6;
+      if (d.t >= 1) d.t = pour ? d.t % 1 : 1;
+      const falling = d.t >= 0 && d.t < 1;
+      any ||= falling;
+      dropAt.makeScale(falling ? 1 : 0, falling ? 1.5 : 0, falling ? 1 : 0);
+      dropAt.setPosition(mouthAt.x + d.x, mouthAt.y + (soil - mouthAt.y) * d.t * d.t, mouthAt.z + d.z);
+      water.setMatrixAt(i, dropAt);
+    });
+    water.visible = any;
+    water.instanceMatrix.needsUpdate = true;
+  }
+
   // ---------------------------------------------------------------- selection
   // a fine double rule on the floor, like the borders of the cards
   const ringMat = new THREE.MeshBasicMaterial({ color: '#5c6331', transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide });
@@ -352,12 +441,13 @@ async function start() {
   scene.add(ring);
   let selected: RobotId | null = null;
   const robotPos = (id: RobotId) => {
-    if (id === 'rebot-arm') return arm.root.position.clone().add(new THREE.Vector3(-0.2, 0, 0.1));
+    if (id === 'rebot-arm') return arm.root.position.clone().add(new THREE.Vector3(0.12, 0, 0.13));
+    if (id === 'nexarm') return nex.root.position.clone().add(new THREE.Vector3(-0.1, 0, 0.11));
     return (id === 'microduck' ? micro : odm).root.position.clone();
   };
 
   const raycaster = new THREE.Raycaster();
-  const pickables = [odm.root, micro.root, arm.root];
+  const pickables = [odm.root, micro.root, arm.root, nex.root];
   const pick = (cx: number, cy: number): RobotId | null => {
     const r = renderer.domElement.getBoundingClientRect();
     raycaster.setFromCamera(new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), camera);
@@ -425,7 +515,10 @@ async function start() {
     if (animate) {
       time += dt;
       updateDucks(dt, time);
-      if (!reduceMotion) updateArm(dt);
+      if (!reduceMotion) {
+        updateArm(dt);
+        updateNex(dt);
+      }
       world.sphere.rotation.y = time * 0.15;
       for (const f of world.flats) f.mesh.rotation.z = f.amp * (Math.sin(time * f.speed + f.phase) + 0.35 * Math.sin(time * f.speed * 2.3 + f.phase * 1.7));
     }
@@ -435,8 +528,9 @@ async function start() {
     controls.target.copy(target);
     controls.update();
     if (selected) {
-      ring.position.copy(robotPos(selected)).setY(selected === 'rebot-arm' ? world.benchTop + 0.005 : 0.01);
-      ring.scale.setScalar(selected === 'microduck' ? 0.8 : selected === 'rebot-arm' ? 1.5 : 1.1);
+      const onBench = selected === 'rebot-arm' || selected === 'nexarm';
+      ring.position.copy(robotPos(selected)).setY(onBench ? world.benchTop + 0.005 : 0.01);
+      ring.scale.setScalar(selected === 'microduck' ? 0.8 : onBench ? 0.66 : 1.1);
       (ring.material as THREE.MeshBasicMaterial).opacity = 0.55 + 0.3 * Math.sin(elapsed * 3);
     }
     // plant cut-outs on the bench turn to face the viewer
@@ -463,6 +557,7 @@ async function start() {
     placeOnLoop(microW);
     micro.pose(0, 0, -0.3, 0);
     arm.move(cur, 0, 1);
+    nex.move(NEX_OVER);
   }
 
   new ResizeObserver(frame).observe(stage);

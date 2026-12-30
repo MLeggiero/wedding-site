@@ -44,7 +44,7 @@ const robots = defineCollection({
   schema: z.object({
     name: z.string(),
     blurb: z.string(),
-    scene: z.enum(['microduck', 'open-duck-mini', 'rebot-arm']),
+    scene: z.enum(['microduck', 'open-duck-mini', 'rebot-arm', 'nexarm']),
     items: z
       .array(
         z.object({

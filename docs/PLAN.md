@@ -31,7 +31,7 @@
 | Items and cash funds | **Zola** is the system of record: items from any store, plus cash funds with the 2.5% fee absorbed by us. The site shows a themed gallery that links out to Zola. |
 | Charities | Every.org donate pop-up on our own page, for **Kiwimbi International** and **Chattahoochee Riverkeeper** |
 | Extra feature | Athens field guide and illustrated garden map |
-| Secret page | **Secret Registry** (§10), a 3D conservatory that doubles as a robot registry:<br>• **Door:** a duck that waddles along the foot of the Registry page<br>• **Residents:** Microduck, Open Duck Mini v2, and the reBot Arm B601-DM (sold as two kits)<br>• **Motion:** animated robots, plus a Microduck you can steer<br>• **Gifts:** store links with an "I'm getting this" claim, plus Venmo/PayPal chip-in |
+| Secret page | **Secret Registry** (§10), a 3D conservatory that doubles as a robot registry:<br>• **Door:** a duck that waddles along the foot of the Registry page<br>• **Residents:** Microduck, Open Duck Mini v2, the reBot Arm B601-DM (sold as two kits), and the Hiwonder NexArm<br>• **Motion:** animated robots, plus a Microduck you can steer<br>• **Gifts:** store links with an "I'm getting this" claim, plus Venmo/PayPal chip-in |
 | Editing | Markdown/YAML files in this repo. Edits made in GitHub's web editor publish automatically. |
 | Timeline | The QR code exists on day 1; v1 goes live within ~2 weeks so save-the-dates can go out |
 
@@ -404,6 +404,16 @@ Reference specs for the B601-DM:
 - Reach: 767 mm with the gripper
 - LeRobot support: `rebot_b601_follower`
 
+**Hiwonder NexArm** (added 2026-12-30)
+
+  | Item | Price |
+  |---|---|
+  | Standard Kit (the arm, power supply, two clamps and a base plate) | **$279.99** |
+  | Chip-in | any amount |
+
+- Hiwonder sells the Starter Kit (no clamps or base plate) for $259.99; a leader arm adds $250.
+- Drawn in code from the URDF in `Hiwonder/NexArm` (MIT) and the product photos: its meshes are in Git LFS and weren't available when it was added. It waters a seedling on the bench.
+
 ### 10.4 The robot card
 
 Tapping a robot opens a ruled paper card with:
@@ -505,6 +515,7 @@ These are shown in an "About these robots" footnote on the page.
 | Microduck | `pollen-robotics/microduck_rl`, plus its Sandbox Space | Code: Apache-2.0. Meshes: CC BY-NC-SA. | Fine for a personal, non-commercial site with credit; converted meshes keep the same license. Pollen asks that it not be called "open-source hardware". |
 | Microduck Sandbox | `pollen-robotics/microduck-simulator` (HF Space) | Apache-2.0 | The basis for live mode |
 | Open Duck Mini v2 | `apirrone/Open_Duck_Mini` (v2) | Apache-2.0 | Include the license and credit. Avoid any Disney / BD-X branding. |
+| Hiwonder NexArm | `Hiwonder/NexArm` | MIT | Joint layout only; the shapes are our own, drawn in code. |
 | reBot Arm B601-DM | `Seeed-Projects/reBot-DevArm` → `Rebot_Arm_description/DM/` | CERN-OHL-W-2.0 | Keep the notice. Our converted files stay public in this repo. |
 
 ### 10.8 Data shape

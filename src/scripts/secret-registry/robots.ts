@@ -6,7 +6,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 
 type V3 = [number, number, number];
 
-const std = (color: string, roughness = 0.55, metalness = 0, extra: THREE.MeshStandardMaterialParameters = {}) =>
+export const std = (color: string, roughness = 0.55, metalness = 0, extra: THREE.MeshStandardMaterialParameters = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
 
 export const MAT = {
@@ -24,15 +24,15 @@ export const MAT = {
   accent: std('#e2733a', 0.5),
 };
 
-function mesh(geo: THREE.BufferGeometry, mat: THREE.Material, pos: V3 = [0, 0, 0], rot: V3 = [0, 0, 0]) {
+export function mesh(geo: THREE.BufferGeometry, mat: THREE.Material, pos: V3 = [0, 0, 0], rot: V3 = [0, 0, 0]) {
   const m = new THREE.Mesh(geo, mat);
   m.position.set(...pos);
   m.rotation.set(...rot);
   return m;
 }
-const rbox = (w: number, h: number, d: number, r = Math.min(w, h, d) * 0.28) => new RoundedBoxGeometry(w, h, d, 3, r);
-const cyl = (r: number, h: number, seg = 20) => new THREE.CylinderGeometry(r, r, h, seg);
-const group = (pos: V3 = [0, 0, 0]) => {
+export const rbox = (w: number, h: number, d: number, r = Math.min(w, h, d) * 0.28) => new RoundedBoxGeometry(w, h, d, 3, r);
+export const cyl = (r: number, h: number, seg = 20) => new THREE.CylinderGeometry(r, r, h, seg);
+export const group = (pos: V3 = [0, 0, 0]) => {
   const g = new THREE.Group();
   g.position.set(...pos);
   return g;

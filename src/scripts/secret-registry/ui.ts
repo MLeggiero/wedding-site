@@ -1,6 +1,6 @@
 // The robot room's HTML layer: the robot picker, each robot's gift card
 // ("I'm getting this" claims and chip-in links) and the steering controls.
-export type RobotId = 'microduck' | 'open-duck-mini' | 'rebot-arm';
+export type RobotId = 'microduck' | 'open-duck-mini' | 'rebot-arm' | 'nexarm';
 
 interface Hooks {
   onSelect?: (id: RobotId | null) => void;

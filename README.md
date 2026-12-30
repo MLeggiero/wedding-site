@@ -88,12 +88,13 @@ The only way in is the little **duck** that waddles along the line at the foot o
 - **The robots:** the makers' own 3D models of Microduck, Open Duck Mini v2 and the reBot Arm
   B601-DM, simplified for the web and moving on their real joints. The ducks walk the brick path
   and the arm repots a fern. Microduck can be steered (joystick on phones, arrow keys or WASD on a
-  computer).
+  computer). The Hiwonder NexArm, watering a seedling at the other end of the bench, is drawn in
+  code (`src/scripts/secret-registry/nexarm.ts`) from the maker's own joint layout and photos.
 - **Model files:** `public/models/*.glb`, made by `npm run models -- <dir>` from clones of the three
   source repositories; credits and licences are in `public/models/LICENSES.md`.
 - **Gift cards:** tapping a robot opens its card, with store links and prices from
   `src/content/robots/*.yaml`. The reBot Arm lists just its two kits (Body Motor Kit and Body
-  Structure Kit).
+  Structure Kit), and the NexArm just its Standard Kit.
 - **Claims:** "I'm getting this" buttons appear once `guestEndpoint` is set; claims land in the
   Sheet's `RobotClaims` tab.
 - **Chip-in:** Venmo and PayPal buttons appear once you fill in `venmoHandle` / `paypalHandle`.

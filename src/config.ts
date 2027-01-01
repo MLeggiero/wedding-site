@@ -56,7 +56,6 @@ export const site = {
 
 export const nav = [
   { href: '/', label: 'Home' },
-  { href: '/our-story/', label: 'Our Story' },
   { href: '/travel/', label: 'Travel' },
   { href: '/registry/', label: 'Registry' },
   { href: '/faq/', label: 'FAQ' },

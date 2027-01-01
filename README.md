@@ -24,7 +24,6 @@ Everything is plain text: edit on GitHub's web editor and commit, and the site r
 | Names, date, venue, contact email, photo credit | `src/config.ts` |
 | The guest list, RSVP codes, the schedule, the RSVP date, parking notes, the Airbnbs | The RSVP Sheet (see [RSVP](#rsvp)) |
 | RSVP, guest uploads & song requests endpoint, Spotify playlist link | `src/config.ts` (`guestEndpoint`, `spotifyPlaylistUrl`) |
-| Our Story text | `src/content/chapters.yaml` |
 | The Secret Registry's robots, kits, parts and prices | `src/content/robots/*.yaml` |
 | Secret Registry chip-in handles (Venmo, PayPal) | `src/config.ts` (`venmoHandle`, `paypalHandle`) |
 | FAQ | `src/content/faq.yaml` |
@@ -130,7 +129,7 @@ with made-up guests), then start the site with
 
 ## Photos
 
-The site uses just five photos: two engagement photos (#35, #20), two of the garden's own (the
+The site uses just four photos: one engagement photo (#35), two of the garden's own (the
 conservatory for Travel, a redbud in bloom for the Registry), and an openly licensed photo of
 downtown Athens on Travel (by GAgayle on Wikimedia Commons, CC BY-SA 3.0, cropped; credited in the
 footer). See `docs/PLAN.md` §11 and the photo rules in `CLAUDE.md`. Web-ready versions live in `src/assets/photos/`; their alt text, crop focus and

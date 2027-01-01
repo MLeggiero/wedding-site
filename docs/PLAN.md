@@ -10,6 +10,7 @@
 > **Matched to the printed invitation (2026-11-28, from your request):** the site now follows the invitation design you shared (a grapevine border, the names on a ribbon, a reply card with an oval): olive ink on white paper instead of sage on ivory, and the home page is set as the face of the invitation, with a dense engraved frame, the names on a ribbon and the date between fine rules, then the photo in an oval wreath like the reply card. Muscadine, the South's own grape, takes the place of the invitation's grapevines, here and in the corners of every page (§3).
 > **Registry on Zola (2026-11-28):** the registry lives at `zola.com/registry/markandallyapril24`. The Registry page's card now links there ("View on Zola") and lists what's on it from `src/content/registry.yaml`. The fund cards and curated highlights in §9 follow once the funds and items are set up on Zola.
 > **Moved to markandally.us and the RSVP built (2026-11-28, from your request):** the site now lives at **markandally.us** (the old github.io address forwards there). Every invitation gets its own code, QR code and link, which open that party's own RSVP page: an email first (which sends them the schedule), then who's coming, the rehearsal dinner for parties invited to it, dietary needs, a spot in one of your Airbnbs, and a note. The guest list and every answer live in the Google Sheet, which the Apps Script reads and writes; printable reply cards come from the same list (§6, §7). The courtesy password is retired: the code does its job.
+> **Our Story taken down (2027-01-01, from your request):** the page had nothing of substance on it, so it's gone, along with its links in the menu and the footer and its card on the home page, which now shows two cards side by side (Travel and Registry). Old links to `/our-story/` open the home page. The ring photo (#20) was used only there, so the site now shows four photos. It stays in `src/assets/photos/` in case you'd like it back.
 > A **GitHub Pages** site published straight from this repo. Security isn't a goal (it's a wedding website). Everything lives here except RSVP answers and the guest list, which stay in a Google Sheet.
 
 ---
@@ -19,13 +20,13 @@
 | Area | Decision |
 |---|---|
 | Concept | **A botanical-engraving wedding invitation** (revised twice, from an airy Victorian glasshouse and then a dark, gilded conservatory, then matched to the printed invitation): fine olive line drawings of southeastern native plants on white paper, abundant around every section |
-| Photos | **Four in all:** #35 (home page, in the oval wreath; deep-pink blossoms) and #20 (the ring), plus two of the garden's own: the conservatory (Travel) and a redbud in bloom (Registry) |
+| Photos | **Four in all:** #35 (home page, in the oval wreath; deep-pink blossoms), two of the garden's own (the conservatory on Travel, a redbud in bloom on Registry) and one of downtown Athens (Travel) |
 | Guest features | **Share a photo** (to a private Google Drive folder) and **Request a song** (logged to a Google Sheet; the Spotify playlist is shown on the page). Both go through one Apps Script web app (`apps-script/`). |
 | Names | **Ally & Mark**, with an **A & M** monogram |
 | Address | **`https://markandally.us/`** (the old `mleggiero.github.io/wedding-site/` forwards there, so printed save-the-dates still work) |
 | Hosting | **GitHub Pages**, published from this repo by GitHub's standard Pages workflow on every push |
 | Framework | Astro (static output) with two small React islands |
-| Privacy | Simple, not secure. **Public:** home, story, photos, travel and field guide, FAQ, registry. **Behind each party's code:** their RSVP page, with the schedule, parking and the Airbnbs |
+| Privacy | Simple, not secure. **Public:** home, photos, travel and field guide, FAQ, registry. **Behind each party's code:** their RSVP page, with the schedule, parking and the Airbnbs |
 | Codes | Six letters and numbers per invitation, made by the Sheet as you add a row; printed on a reply card with a QR code and the party's own link (`markandally.us/rsvp/CODE`) |
 | RSVP | The party's own page → Google Apps Script → Google Sheet. Email first (it sends the schedule), then the reply. Deadline: **March 27, 2027** |
 | Items and cash funds | **Zola** is the system of record: items from any store, plus cash funds with the 2.5% fee absorbed by us. The site shows a themed gallery that links out to Zola. |
@@ -146,7 +147,6 @@ Warm and brief. **Few words:** a line, not a paragraph, and plain labels. For ex
 ```
 markandally.us
 ├── /                   Home ...................................... public
-├── /our-story/         The proposal + blossom gallery ............ public
 ├── /travel/            Getting here · stay · field guide + map ... public
 ├── /registry/          Gifts · funds · giving back ............... public
 ├── /faq/               Questions ................................. public
@@ -155,11 +155,12 @@ markandally.us
 ├── /rsvp/              Details & RSVP: a party's own page ........ their code
 │   └── /rsvp/cards/    Reply cards to print ...................... unlisted · cards key
 ├── /details/           Forwards to /rsvp/
+├── /our-story/         Forwards to / (the page is gone)
 ├── /secret-registry/   Secret Registry (robots) .................. unlisted · noindex
 └── 404                 "You've wandered off the path"
 ```
 
-Navigation: **Home · Our Story · Travel · Registry · FAQ · Details & RSVP**. The two guest pages are linked from the footer and the home page's "Join in" band.
+Navigation: **Home · Travel · Registry · FAQ · Details & RSVP**. The two guest pages are linked from the footer and the home page's "Join in" band.
 
 On phones the menu opens as a full-screen engraved card.
 
@@ -172,7 +173,7 @@ On phones the menu opens as a full-screen engraved card.
   - Saturday · APRIL arched over 24th · 2027, between fine rules.
   - THE STATE BOTANICAL GARDEN OF GEORGIA, *Athens, Georgia*, *formal invitation to follow*.
 - **The reply card** (`Keepsake`): photo #35 in an oval jessamine wreath with muscadines scrolling out to each side, and a ruled line counting the days until "I do".
-- **Cards:** Our Story (#20), Travel (the conservatory), Registry (a redbud in bloom), each photo in an oval like the reply card's.
+- **Cards:** Travel (the conservatory) and Registry (a redbud in bloom), side by side, each photo in an oval like the reply card's.
 - **Join in:** two outline buttons, **Share a photo** and **Request a song**.
 
 ### Share a photo (public)
@@ -191,10 +192,6 @@ A ruled paper card with a short form:
 - **Why there's no auto-add:** Spotify's API now needs the app owner to have Premium and caps unreviewed apps at 5 users.
 
 Both forms say **"Opening soon"** until `guestEndpoint` is set (setup: `apps-script/README.md`).
-
-### Our Story
-
-Short by design: the ring photo (#20) in an engraved arch, one line, and links on to Travel and the Registry. "How we met" waits for your words.
 
 ### Travel (public)
 
@@ -543,7 +540,7 @@ checked: 2026-11-10
 
 ### Selection
 
-**Five photos on the whole site,** chosen with you (the fifth, of downtown Athens, at your request).
+**Four photos on the whole site,** chosen with you (the one of downtown Athens at your request).
 
 **The rules:**
 
@@ -555,10 +552,10 @@ checked: 2026-11-10
 | Use | Photo (ColorGraded-NN) |
 |---|---|
 | Home hero and link preview (`public/og.jpg`) | **35**: smiling together beneath deep-pink blossoms |
-| Our Story, and the home "Our Story" card | **20**: Mark on one knee, sliding the ring on as Ally smiles |
 | Travel, and the home "Travel" card | The garden's photo of its glass conservatory, where the wedding is (credited in the footer) |
 | Registry, and the home "Registry" card | The garden's photo of an eastern redbud in bloom (credited in the footer) |
 | Travel, "Around Athens" | Downtown's old brick storefronts with the painted Charles Parrott & Associates sign: "Downtown Athens, GA" by GAgayle, Wikimedia Commons, CC BY-SA 3.0, cropped to leave out parked cars (credited in the footer with links to the photo and the license) |
+| Not in use (it was on Our Story) | **20**: Mark on one knee, sliding the ring on as Ally smiles |
 
 ### Pipeline
 
@@ -592,10 +589,10 @@ wedding-site/
 │   ├── assets/photos/      web-ready masters (committed)
 │   ├── components/         ArchFrame, Foliage, BotanicalSprite, Monogram, IronworkDivider, PlantTag,
 │   │                       Countdown, PasswordGate, Gallery, Photo, PageHeader, SiteHeader, SiteFooter
-│   ├── content/            chapters, proposal, faq, places, charities (.yaml); later registry/*, robots/*
+│   ├── content/            faq, places, charities (.yaml); later registry/*, robots/*
 │   ├── lib/                botanicals.ts (procedural plants), photos.ts, url.ts, inline-md.ts
 │   ├── layouts/            Base.astro
-│   ├── pages/              index, our-story, travel, registry, faq, details/, 404, secret-registry
+│   ├── pages/              index, travel, registry, faq, details/, 404, secret-registry
 │   └── styles/             global.css
 ├── public/                 favicon, apple-touch-icon, og.jpg (later: models/ for robot GLBs)
 ├── print/                  save-the-date QR (SVG, PNG, PDF)
@@ -672,6 +669,7 @@ Today is Nov 10, 2026, and the wedding is 165 days away.
 - [x] A flurry of engraved butterflies when you arrive from another page; Travel shows off downtown Athens (shops, a downtown photo) with no UGA landmarks
 - [x] Moved to markandally.us
 - [x] RSVP: each party's own page by code, email first with the schedule emailed, rehearsal dinner, dietary needs, Airbnb requests with beds and cars, notes; the Sheet's RSVP tabs; reply cards with QR codes; reminder emails (page graded 91, emails 91, reply cards 93)
+- [x] Our Story taken down, with the home page's cards now a pair (graded 92)
 - [ ] **You:** update the Apps Script (`apps-script/README.md`, four steps) and try `markandally.us/rsvp/SAMPLE`
 - [ ] **You:** make `main` the default branch (Settings → General), so it's what publishes
 - [ ] **You:** fill in the Airbnbs, the rehearsal dinner's time and place, and the email for questions (the Sheet)
@@ -679,7 +677,6 @@ Today is Nov 10, 2026, and the wedding is 165 days away.
 
 ## 16. What we need from you two
 
-- **Our Story:** how you met, the proposal (where and when), and 2–4 milestones.
 - **Photo picks:** confirm or swap the picks in §11, plus the photographer credit wording.
 - **Travel:** hotel suggestions now. Block names, links, codes and cutoff dates later.
 - **FAQ answers:** dress code, children, plus-ones, unplugged ceremony.

@@ -7,6 +7,10 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory' },
   devToolbar: { enabled: false },
-  // the old Details page is now the RSVP page
-  redirects: { '/details': '/rsvp/' },
+  redirects: {
+    // the old Details page is now the RSVP page
+    '/details': '/rsvp/',
+    // the Our Story page is gone; old links open the home page
+    '/our-story': '/',
+  },
 });

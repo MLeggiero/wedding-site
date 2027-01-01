@@ -4,12 +4,6 @@ import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-const chapters = defineCollection({
-  loader: file('src/content/chapters.yaml'),
-  schema: z.object({ kicker: z.string(), title: z.string(), body: z.string() }),
-});
-
-
 const places = defineCollection({
   loader: file('src/content/places.yaml'),
   schema: z.object({
@@ -68,4 +62,4 @@ const robots = defineCollection({
   }),
 });
 
-export const collections = { chapters, places, faq, registry, charities, robots };
+export const collections = { places, faq, registry, charities, robots };

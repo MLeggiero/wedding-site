@@ -11,7 +11,6 @@ import { withBase } from '../lib/url';
 import { guestLinks } from '../config';
 
 const cards = [
-  { href: '/our-story/', kicker: 'Our story', title: 'The question', photo: photo('20') },
   { href: '/travel/', kicker: 'Travel', title: 'Getting to Athens', photo: photo('garden-conservatory') },
   { href: '/registry/', kicker: 'Registry', title: 'Gifts & giving', photo: photo('garden-redbud') },
 ];
@@ -27,7 +26,7 @@ const cards = [
         cards.map((c) => (
           <PaperCard sprigs="none" width="fill" as="article" class="card">
             <div class="card__photo">
-              <Photo photo={c.photo} sizes="(min-width: 64rem) 20rem, (min-width: 40rem) 42vw, 80vw" widths={[480, 800, 1200]} />
+              <Photo photo={c.photo} sizes="(min-width: 46rem) 20rem, (min-width: 40rem) 42vw, 80vw" widths={[480, 800, 1200]} />
             </div>
             <p class="cc-kicker">{c.kicker}</p>
             <h2 class="card__title t-script">
@@ -56,7 +55,7 @@ const cards = [
 </Base>
 
 <style>
-  /* ---------- the three cards ---------- */
+  /* ---------- the two cards ---------- */
   .explore {
     --room-pad: clamp(3.5rem, 7vw, 5rem);
   }
@@ -64,7 +63,7 @@ const cards = [
     display: grid;
     gap: clamp(2rem, 4vw, 2.6rem);
     grid-template-columns: repeat(auto-fit, minmax(16.5rem, 1fr));
-    max-width: 64rem;
+    max-width: 42rem;
   }
   .cards :global(.card .paper-card__body) {
     display: grid;
